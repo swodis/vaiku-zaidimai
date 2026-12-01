@@ -513,6 +513,8 @@
     for (let i = 0; i < count - 1; i++) picks.push(wrong[i] ?? wrong[0] + i + 1);
     const shuffled = picks.sort(() => Math.random() - 0.5);
     const usedLanes = new Set();
+    const spawnGap = hard ? 55 : 75;
+    const startY = -40 - Math.floor(Math.random() * 20);
     asteroids = shuffled.map((val, i) => {
       let ln;
       do { ln = Math.floor(Math.random() * LANES); } while (usedLanes.has(ln));
@@ -520,9 +522,9 @@
       return {
         value: val,
         lane: ln,
-        y: -40 - i * (hard ? 55 : 75),
+        y: startY - i * spawnGap,
         hit: false,
-        kind: val === correct ? "planet" : "rock",
+        feedback: null,
       };
     });
     roundStart = performance.now();
@@ -599,6 +601,7 @@
     roundLocked = true;
     const x = laneToX(ast.lane);
     if (ast.value === correct) {
+      ast.feedback = "ok";
       burst(x, collisionY(), "#3dde8c");
       playTone(660, 0.2);
       streak++;
@@ -615,6 +618,10 @@
       state = "feedback";
       feedbackUntil = performance.now() + 900;
     } else {
+      ast.feedback = "bad";
+      asteroids.forEach((o) => {
+        if (o.value === correct) o.feedback = "ok";
+      });
       burst(x, collisionY(), "#ff5d7a");
       failRound(`Klaida! Buvo ${correct}`);
     }
@@ -631,7 +638,7 @@
     state = "feedback";
     feedbackUntil = performance.now() + 1100;
     asteroids.forEach((ast) => {
-      if (ast.value === correct) ast.glow = true;
+      if (ast.value === correct) ast.feedback = "ok";
     });
     if (fuelSec <= 0) {
       setTimeout(() => endGame(), 1200);
@@ -716,50 +723,50 @@
     }
   }
 
+  function drawAsteroidBody(r, feedback, value) {
+    const pts = 8;
+    if (feedback === "ok") {
+      ctx.shadowColor = "#3dde8c";
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = "#3dde8c";
+      ctx.strokeStyle = "#1ea35a";
+    } else if (feedback === "bad") {
+      ctx.shadowColor = "#ff5d7a";
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = "#ff5d7a";
+      ctx.strokeStyle = "#b8334d";
+    } else {
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#7a6b8a";
+      ctx.strokeStyle = "#4a3d55";
+    }
+    ctx.beginPath();
+    for (let i = 0; i < pts; i++) {
+      const ang = (i / pts) * Math.PI * 2 - Math.PI / 2;
+      const rad = r * 0.9;
+      const px = Math.cos(ang) * rad;
+      const py = Math.sin(ang) * rad;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = feedback ? "#1a1040" : "#1a1040";
+    ctx.font = `900 ${Math.floor(r * 0.85)}px "Segoe UI", sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(String(value), 0, 2);
+  }
+
   function drawAsteroid(ast) {
     const x = laneToX(ast.lane);
     const r = Math.min(laneW, 88) * 0.38;
     ctx.save();
     ctx.translate(x, ast.y);
-    if (ast.glow) {
-      ctx.shadowColor = "#3dde8c";
-      ctx.shadowBlur = 20;
-    }
-    if (ast.kind === "planet") {
-      const grad = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r);
-      grad.addColorStop(0, "#9fd8ff");
-      grad.addColorStop(0.5, "#5a8cff");
-      grad.addColorStop(1, "#2a3a99");
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(0, 0, r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,0.35)";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-    } else {
-      ctx.fillStyle = "#7a6b8a";
-      ctx.beginPath();
-      const pts = 8;
-      for (let i = 0; i < pts; i++) {
-        const ang = (i / pts) * Math.PI * 2;
-        const rad = r * (0.85 + (i % 3) * 0.08);
-        const px = Math.cos(ang) * rad;
-        const py = Math.sin(ang) * rad;
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = "#4a3d55";
-      ctx.stroke();
-    }
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = ast.value === correct && ast.glow ? "#fff" : "#1a1040";
-    ctx.font = `900 ${Math.floor(r * 0.85)}px "Segoe UI", sans-serif`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(String(ast.value), 0, 2);
+    drawAsteroidBody(r, ast.feedback, ast.value);
     ctx.restore();
   }
 
@@ -801,8 +808,7 @@
       drawPlanetBackdrop();
       drawLaneGuides();
       for (const ast of asteroids) {
-        if (!ast.hit) drawAsteroid(ast);
-        else if (ast.glow) drawAsteroid(ast);
+        if (!ast.hit || ast.feedback) drawAsteroid(ast);
       }
       drawRocket();
       for (const p of particles) {

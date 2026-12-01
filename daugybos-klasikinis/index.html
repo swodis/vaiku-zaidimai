@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#1a1040" />
+  <title>Daugybos kosmosas</title>
+  <style>
+    :root {
+      --bg0: #120a2e;
+      --bg1: #2a1460;
+      --card: rgba(255,255,255,0.08);
+      --ink: #f7f3ff;
+      --muted: #c9b8ff;
+      --accent: #ffb347;
+      --good: #3dde8c;
+      --bad: #ff5d7a;
+      --glow: #7a5cff;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 600px at 50% -10%, #4b2aa8 0%, transparent 55%),
+        radial-gradient(800px 400px at 100% 100%, #1f6f8a 0%, transparent 45%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 12px 24px;
+    }
+    .stars {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background-image:
+        radial-gradient(2px 2px at 20% 30%, #fff8, transparent),
+        radial-gradient(1.5px 1.5px at 70% 20%, #fff6, transparent),
+        radial-gradient(1px 1px at 40% 70%, #fff5, transparent),
+        radial-gradient(2px 2px at 85% 60%, #fff7, transparent),
+        radial-gradient(1px 1px at 10% 80%, #fff4, transparent),
+        radial-gradient(1.5px 1.5px at 55% 45%, #fff5, transparent);
+      animation: twinkle 4s ease-in-out infinite alternate;
+    }
+    @keyframes twinkle { to { opacity: 0.65; } }
+    .wrap { position: relative; z-index: 1; width: min(560px, 100%); }
+    h1 {
+      margin: 4px 0 2px;
+      text-align: center;
+      font-size: clamp(1.35rem, 5vw, 1.9rem);
+      font-weight: 900;
+      letter-spacing: 0.02em;
+    }
+    .sub {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+    }
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      padding: 10px 8px;
+      text-align: center;
+      backdrop-filter: blur(6px);
+    }
+    .stat .l { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .stat .v { font-size: 1.25rem; font-weight: 900; margin-top: 2px; }
+    .rocket-track {
+      height: 18px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.35);
+      border: 1px solid rgba(255,255,255,0.12);
+      overflow: hidden;
+      margin: 4px 0 16px;
+      position: relative;
+    }
+    .fuel {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff7a3d, #ffd166, #3dde8c);
+      transition: width .35s ease;
+      box-shadow: 0 0 16px #ffb347aa;
+    }
+    .rocket {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      left: 0%;
+      font-size: 1.35rem;
+      transition: left .35s ease;
+      filter: drop-shadow(0 0 8px #ffb347aa);
+    }
+    .screen {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 28px;
+      padding: 22px 16px 18px;
+      text-align: center;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+      min-height: 340px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .planet {
+      font-size: clamp(3rem, 14vw, 4.5rem);
+      line-height: 1;
+      margin-bottom: 8px;
+      animation: float 2.8s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    .quest {
+      font-size: clamp(2.2rem, 10vw, 3.2rem);
+      font-weight: 900;
+      margin: 6px 0 18px;
+      letter-spacing: 0.04em;
+    }
+    .answers {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    button.ans {
+      border: none;
+      border-radius: 18px;
+      padding: 18px 10px;
+      font-size: clamp(1.4rem, 6vw, 1.85rem);
+      font-weight: 900;
+      color: #1a1040;
+      background: #fff;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #c9b8ff;
+      transition: transform .1s, background .15s, color .15s;
+    }
+    button.ans:active { transform: translateY(3px); box-shadow: none; }
+    button.ans.ok { background: var(--good); color: #063; box-shadow: 0 5px 0 #1ea35a; }
+    button.ans.bad { background: var(--bad); color: #fff; box-shadow: 0 5px 0 #b8334d; }
+    button.ans:disabled { opacity: 0.85; cursor: default; }
+    .menu-btns, .actions {
+      display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px;
+    }
+    button.pill {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      color: #1a1040;
+      background: var(--accent);
+    }
+    button.pill.ghost {
+      background: transparent;
+      color: var(--ink);
+      border: 2px solid rgba(255,255,255,0.25);
+    }
+    .tables {
+      display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 10px 0 4px;
+    }
+    .tables label {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+    }
+    .tables input { width: 16px; height: 16px; }
+    .msg {
+      min-height: 1.4em;
+      color: var(--muted);
+      margin-top: 12px;
+      font-weight: 700;
+    }
+    .msg.good { color: var(--good); }
+    .msg.bad { color: #ff9aab; }
+    .hidden { display: none !important; }
+    .boom {
+      position: fixed; inset: 0; display: none; place-items: center;
+      background: rgba(18,10,46,0.55); z-index: 20; pointer-events: none;
+    }
+    .boom.show { display: grid; }
+    .boom .txt {
+      font-size: clamp(2rem, 9vw, 3.2rem);
+      font-weight: 900;
+      text-align: center;
+      animation: pop .7s ease;
+      text-shadow: 0 0 24px #ffb347;
+    }
+    @keyframes pop {
+      0% { transform: scale(.4); opacity: 0; }
+      40% { transform: scale(1.15); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .modes { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+    .modes button.active { outline: 3px solid #fff; }
+  </style>
+</head>
+<body>
+  <div class="stars"></div>
+  <div class="wrap">
+    <h1>🚀 Daugybos kosmosas</h1>
+    <div class="sub">Gelbėk planetą — teisingi atsakymai duoda degalų!</div>
+
+    <div class="hud">
+      <div class="stat"><div class="l">Taškai</div><div class="v" id="score">0</div></div>
+      <div class="stat"><div class="l">Serija</div><div class="v" id="streak">0</div></div>
+      <div class="stat"><div class="l">Gyvybės</div><div class="v" id="lives">❤️❤️❤️</div></div>
+    </div>
+    <div class="rocket-track" aria-hidden="true">
+      <div class="fuel" id="fuel"></div>
+      <div class="rocket" id="rocket">🚀</div>
+    </div>
+
+    <!-- MENU -->
+    <div class="screen" id="menu">
+      <div class="planet">🪐</div>
+      <div style="font-size:1.15rem;font-weight:800;margin-bottom:6px;">Pasirink lenteles</div>
+      <div class="tables" id="tables"></div>
+      <div class="modes">
+        <button class="pill active" id="modeEasy" type="button">😎 Lengvas</button>
+        <button class="pill ghost" id="modeHard" type="button">🔥 Greitas</button>
+      </div>
+      <div class="menu-btns">
+        <button class="pill" id="startBtn" type="button">Startas!</button>
+      </div>
+      <div class="msg">4 pasirinkimai · kombos duoda daugiau taškų</div>
+    </div>
+
+    <!-- GAME -->
+    <div class="screen hidden" id="game">
+      <div class="planet" id="planet">🌍</div>
+      <div class="quest" id="quest">3 × 4 = ?</div>
+      <div class="answers" id="answers"></div>
+      <div class="msg" id="feedback"></div>
+      <div class="actions">
+        <button class="pill ghost" id="menuBtn" type="button">Meniu</button>
+      </div>
+    </div>
+
+    <!-- OVER -->
+    <div class="screen hidden" id="over">
+      <div class="planet">🏁</div>
+      <div style="font-size:1.5rem;font-weight:900;" id="overTitle">Misija baigta!</div>
+      <div class="msg" id="overMsg" style="margin:12px 0 4px;"></div>
+      <div class="menu-btns">
+        <button class="pill" id="againBtn" type="button">Dar kartą</button>
+        <button class="pill ghost" id="toMenuBtn" type="button">Meniu</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="boom" id="boom"><div class="txt" id="boomTxt">COMBO!</div></div>
+
+  <script>
+    const PLANETS = ["🌍","🌕","🪐","☄️","🌟","👾","🛸","🌙","🛰️","💫"];
+    const tablesEl = document.getElementById("tables");
+    const menuEl = document.getElementById("menu");
+    const gameEl = document.getElementById("game");
+    const overEl = document.getElementById("over");
+    const questEl = document.getElementById("quest");
+    const answersEl = document.getElementById("answers");
+    const feedbackEl = document.getElementById("feedback");
+    const scoreEl = document.getElementById("score");
+    const streakEl = document.getElementById("streak");
+    const livesEl = document.getElementById("lives");
+    const fuelEl = document.getElementById("fuel");
+    const rocketEl = document.getElementById("rocket");
+    const planetEl = document.getElementById("planet");
+    const boomEl = document.getElementById("boom");
+    const boomTxt = document.getElementById("boomTxt");
+
+    let selected = new Set([2,3,4,5]);
+    let hard = false;
+    let score = 0, streak = 0, lives = 3, fuel = 0;
+    let a = 0, b = 0, correct = 0;
+    let locked = false;
+    let timer = null;
+    let timeLeft = 0;
+
+    for (let n = 2; n <= 10; n++) {
+      const lab = document.createElement("label");
+      lab.innerHTML = `<input type="checkbox" value="${n}" ${selected.has(n)?"checked":""}> ×${n}`;
+      lab.querySelector("input").addEventListener("change", (e) => {
+        if (e.target.checked) selected.add(n); else selected.delete(n);
+        if (selected.size === 0) { e.target.checked = true; selected.add(n); }
+      });
+      tablesEl.appendChild(lab);
+    }
+
+    document.getElementById("modeEasy").onclick = () => {
+      hard = false;
+      document.getElementById("modeEasy").className = "pill active";
+      document.getElementById("modeHard").className = "pill ghost";
+    };
+    document.getElementById("modeHard").onclick = () => {
+      hard = true;
+      document.getElementById("modeHard").className = "pill active";
+      document.getElementById("modeEasy").className = "pill ghost";
+    };
+
+    function show(el) {
+      [menuEl, gameEl, overEl].forEach(x => x.classList.add("hidden"));
+      el.classList.remove("hidden");
+    }
+
+    function updateHud() {
+      scoreEl.textContent = score;
+      streakEl.textContent = streak;
+      livesEl.textContent = "❤️".repeat(Math.max(lives,0)) || "💀";
+      const pct = Math.min(100, fuel);
+      fuelEl.style.width = pct + "%";
+      rocketEl.style.left = pct + "%";
+    }
+
+    function beep(ok) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.connect(g); g.connect(ctx.destination);
+        o.type = "sine";
+        o.frequency.value = ok ? 660 : 180;
+        g.gain.value = 0.08;
+        o.start();
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (ok ? 0.18 : 0.28));
+        o.stop(ctx.currentTime + 0.3);
+      } catch (_) {}
+    }
+
+    function flash(text) {
+      boomTxt.textContent = text;
+      boomEl.classList.add("show");
+      setTimeout(() => boomEl.classList.remove("show"), 700);
+    }
+
+    function pickFactors() {
+      const arr = [...selected];
+      const table = arr[Math.floor(Math.random() * arr.length)];
+      const other = 1 + Math.floor(Math.random() * 10);
+      if (Math.random() < 0.5) return [table, other];
+      return [other, table];
+    }
+
+    function distractors(ans) {
+      const set = new Set([ans]);
+      const near = [ans-1, ans+1, ans-2, ans+2, a*(b+1), a*(b-1), (a+1)*b, (a-1)*b, a+b, Math.abs(a-b)];
+      for (const n of near) {
+        if (n > 0 && n !== ans) set.add(n);
+        if (set.size >= 8) break;
+      }
+      while (set.size < 4) set.add(ans + (1 + Math.floor(Math.random()*12)) * (Math.random()<0.5?-1:1));
+      return [...set].filter(x => x !== ans && x > 0).sort(() => Math.random()-0.5).slice(0,3);
+    }
+
+    function nextQuestion() {
+      locked = false;
+      feedbackEl.textContent = "";
+      feedbackEl.className = "msg";
+      [a,b] = pickFactors();
+      correct = a * b;
+      planetEl.textContent = PLANETS[Math.floor(Math.random()*PLANETS.length)];
+      questEl.textContent = `${a} × ${b} = ?`;
+      const opts = [correct, ...distractors(correct)].sort(() => Math.random()-0.5);
+      answersEl.innerHTML = "";
+      opts.forEach(n => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ans";
+        btn.textContent = n;
+        btn.onclick = () => choose(n, btn);
+        answersEl.appendChild(btn);
+      });
+      if (hard) startTimer();
+    }
+
+    function startTimer() {
+      clearInterval(timer);
+      timeLeft = Math.max(4, 9 - Math.floor(streak/3));
+      feedbackEl.textContent = `⏱️ ${timeLeft}`;
+      timer = setInterval(() => {
+        timeLeft--;
+        feedbackEl.textContent = `⏱️ ${timeLeft}`;
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          fail(null, "Laikas baigėsi!");
+        }
+      }, 1000);
+    }
+
+    function choose(n, btn) {
+      if (locked) return;
+      locked = true;
+      clearInterval(timer);
+      const buttons = [...answersEl.querySelectorAll("button")];
+      buttons.forEach(b => b.disabled = true);
+      if (n === correct) {
+        btn.classList.add("ok");
+        beep(true);
+        streak++;
+        const bonus = 10 + Math.min(40, streak * 5);
+        score += bonus;
+        fuel = Math.min(100, fuel + (hard ? 12 : 8) + Math.min(10, streak));
+        feedbackEl.className = "msg good";
+        feedbackEl.textContent = streak >= 3 ? `Serija ×${streak}! +${bonus}` : `Teisingai! +${bonus}`;
+        if (streak === 3) flash("COMBO ×3 🔥");
+        if (streak === 5) flash("SUPER SERIJA! 🌟");
+        if (streak === 8) flash("KOSMOSO LEGENDA! 🚀");
+        updateHud();
+        if (fuel >= 100) {
+          setTimeout(win, 700);
+        } else {
+          setTimeout(nextQuestion, 750);
+        }
+      } else {
+        btn.classList.add("bad");
+        buttons.find(b => +b.textContent === correct)?.classList.add("ok");
+        fail(btn, `Buvo ${correct}`);
+      }
+    }
+
+    function fail(_, text) {
+      if (!locked) locked = true;
+      clearInterval(timer);
+      [...answersEl.querySelectorAll("button")].forEach(b => {
+        b.disabled = true;
+        if (+b.textContent === correct) b.classList.add("ok");
+      });
+      beep(false);
+      streak = 0;
+      lives--;
+      fuel = Math.max(0, fuel - 8);
+      feedbackEl.className = "msg bad";
+      feedbackEl.textContent = text || "Oi!";
+      updateHud();
+      if (lives <= 0) setTimeout(lose, 900);
+      else setTimeout(nextQuestion, 1000);
+    }
+
+    function win() {
+      show(overEl);
+      document.getElementById("overTitle").textContent = "Planetą išgelbėjai! 🎉";
+      document.getElementById("overMsg").textContent = `Taškai: ${score} · Geriausia serija padėjo raketai pasiekti 100% degalų.`;
+      flash("MISIJA ĮVYKDITA!");
+    }
+
+    function lose() {
+      show(overEl);
+      document.getElementById("overTitle").textContent = "Raketa grįžta…";
+      document.getElementById("overMsg").textContent = `Surinkai ${score} taškų. Bandyk dar kartą!`;
+    }
+
+    function start() {
+      score = 0; streak = 0; lives = 3; fuel = 0;
+      updateHud();
+      show(gameEl);
+      nextQuestion();
+    }
+
+    document.getElementById("startBtn").onclick = start;
+    document.getElementById("againBtn").onclick = start;
+    document.getElementById("menuBtn").onclick = () => { clearInterval(timer); show(menuEl); };
+    document.getElementById("toMenuBtn").onclick = () => show(menuEl);
+
+    updateHud();
+  </script>
+</body>
+</html>
