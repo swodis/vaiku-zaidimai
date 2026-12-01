@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#7ec8ff" />
+  <title>Raidės</title>
+  <style>
+    :root {
+      --bg: #e8f6ff;
+      --card: #ffffff;
+      --ink: #1f2a44;
+      --accent: #ff8c42;
+      --good: #2ecc71;
+      --soft: #fff3d6;
+      --key: #fff;
+      --key-border: #c9dff5;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      background:
+        radial-gradient(circle at 10% 10%, #ffe8b8 0, transparent 40%),
+        radial-gradient(circle at 90% 0%, #c7f0ff 0, transparent 35%),
+        var(--bg);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 8px 28px;
+    }
+    h1 {
+      margin: 4px 0 12px;
+      font-size: clamp(1.4rem, 5vw, 2rem);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+    .card {
+      width: min(560px, 100%);
+      background: var(--card);
+      border-radius: 28px;
+      box-shadow: 0 12px 30px rgba(40, 80, 120, 0.12);
+      padding: 22px 18px 18px;
+      text-align: center;
+    }
+    .emoji {
+      font-size: clamp(4rem, 18vw, 6rem);
+      line-height: 1;
+      margin: 4px 0 8px;
+      filter: drop-shadow(0 6px 0 rgba(0,0,0,0.05));
+      user-select: none;
+    }
+    .hint {
+      font-size: clamp(1.1rem, 4vw, 1.35rem);
+      opacity: 0.75;
+      margin-bottom: 14px;
+      min-height: 1.4em;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .slots {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin: 8px 0 18px;
+      min-height: 72px;
+    }
+    .slot {
+      width: clamp(46px, 11vw, 62px);
+      height: clamp(58px, 14vw, 74px);
+      border-radius: 16px;
+      border: 3px dashed #9fc4e8;
+      background: var(--soft);
+      display: grid;
+      place-items: center;
+      font-size: clamp(1.6rem, 6vw, 2.2rem);
+      font-weight: 800;
+      text-transform: uppercase;
+      transition: transform .15s, border-color .15s, background .15s;
+    }
+    .slot.filled {
+      border-style: solid;
+      border-color: #6db3ef;
+      background: #fff;
+    }
+    .slot.ok {
+      border-color: var(--good);
+      background: #e8fff1;
+      transform: scale(1.05);
+    }
+    .slot.bad {
+      border-color: #ff6b6b;
+      background: #ffe8e8;
+      animation: shake .35s;
+    }
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    .progress {
+      font-size: 0.95rem;
+      opacity: 0.7;
+      margin-bottom: 10px;
+    }
+    .keyboard {
+      width: min(560px, 100%);
+      max-width: 100%;
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 0 2px;
+    }
+    .row {
+      display: flex;
+      justify-content: center;
+      gap: 3px;
+      flex-wrap: nowrap;
+      width: 100%;
+    }
+    button.key {
+      flex: 1 1 0;
+      min-width: 0;
+      max-width: 44px;
+      height: clamp(42px, 10vw, 54px);
+      padding: 0;
+      border: 2px solid var(--key-border);
+      border-radius: 12px;
+      background: var(--key);
+      font-size: clamp(1.05rem, 3.8vw, 1.45rem);
+      font-weight: 800;
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: 0 2px 0 #b7d3ef;
+      text-transform: uppercase;
+    }
+    button.key:active { transform: translateY(2px); box-shadow: none; }
+    button.key.special {
+      background: #fff0d8;
+      border-color: #f0c98a;
+      box-shadow: 0 3px 0 #e2b56a;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    button.action {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 20px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      color: #fff;
+    }
+    .back { background: #8aa4c0; }
+    .next { background: var(--accent); }
+    .speak { background: #5b8def; }
+    .celebrate {
+      position: fixed;
+      inset: 0;
+      display: none;
+      place-items: center;
+      background: rgba(255,255,255,0.55);
+      backdrop-filter: blur(2px);
+      z-index: 10;
+      pointer-events: none;
+    }
+    .celebrate.show { display: grid; }
+    .celebrate .burst {
+      font-size: clamp(2.5rem, 10vw, 4rem);
+      font-weight: 900;
+      color: #ff7a18;
+      animation: pop .7s ease;
+      text-align: center;
+      text-shadow: 0 4px 0 rgba(0,0,0,0.08);
+    }
+    @keyframes pop {
+      0% { transform: scale(0.4); opacity: 0; }
+      40% { transform: scale(1.15); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .footer {
+      margin-top: 14px;
+      font-size: 0.85rem;
+      opacity: 0.55;
+    }
+  </style>
+</head>
+<body>
+  <h1>✍️ Rašome raides</h1>
+  <div class="card">
+    <div class="progress" id="progress">1 / 12</div>
+    <div class="emoji" id="emoji">🐱</div>
+    <div class="hint" id="hint">K · T ·</div>
+    <div class="slots" id="slots" aria-label="Raidžių langeliai"></div>
+    <div class="actions">
+      <button class="action back" id="backBtn" type="button">⌫ Trinti</button>
+      <button class="action speak" id="speakBtn" type="button">🔊 Klausyti</button>
+      <button class="action next" id="nextBtn" type="button">Kitas →</button>
+    </div>
+  </div>
+
+  <div class="keyboard" id="keyboard" aria-label="Klaviatūra"></div>
+  <div class="footer">Paliesk raides ir sudėk žodį</div>
+
+  <div class="celebrate" id="celebrate"><div class="burst" id="burst">Šaunu! ⭐</div></div>
+
+  <script>
+    const WORDS = [
+      { word: "KATĖ", emoji: "🐱" },
+      { word: "ŠUO", emoji: "🐶" },
+      { word: "OBUOLYS", emoji: "🍎" },
+      { word: "SAULĖ", emoji: "☀️" },
+      { word: "NAMAS", emoji: "🏠" },
+      { word: "MAŠINA", emoji: "🚗" },
+      { word: "GĖLĖ", emoji: "🌸" },
+      { word: "ŽUVIS", emoji: "🐟" },
+      { word: "DUONA", emoji: "🍞" },
+      { word: "PIENAS", emoji: "🥛" },
+      { word: "MAMA", emoji: "👩" },
+      { word: "TĖTIS", emoji: "👨" },
+      { word: "SESĖ", emoji: "👧" },
+      { word: "BROLIS", emoji: "👦" },
+      { word: "MEŠKA", emoji: "🐻" },
+      { word: "PAUKŠTIS", emoji: "🐦" },
+      { word: "MEDIS", emoji: "🌳" },
+      { word: "VANDUO", emoji: "💧" },
+      { word: "SNIEGAS", emoji: "❄️" },
+      { word: "ŽVAIGŽDĖ", emoji: "⭐" },
+      { word: "LĖKTUVAS", emoji: "✈️" },
+      { word: "TRAKTORIUS", emoji: "🚜" },
+      { word: "KIAUŠINIS", emoji: "🥚" },
+      { word: "UOGA", emoji: "🫐" }
+    ];
+
+    const ROWS = [
+      ["A","Ą","B","C","Č","D","E","Ę","Ė"],
+      ["F","G","H","I","Į","Y","J","K","L"],
+      ["M","N","O","P","R","S","Š","T"],
+      ["U","Ų","Ū","V","Z","Ž"]
+    ];
+
+    const SPECIAL = new Set(["Ą","Č","Ę","Ė","Į","Š","Ų","Ū","Ž"]);
+
+    let order = [];
+    let index = 0;
+    let typed = [];
+
+    const slotsEl = document.getElementById("slots");
+    const emojiEl = document.getElementById("emoji");
+    const hintEl = document.getElementById("hint");
+    const progressEl = document.getElementById("progress");
+    const keyboardEl = document.getElementById("keyboard");
+    const celebrateEl = document.getElementById("celebrate");
+    const burstEl = document.getElementById("burst");
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function current() {
+      return order[index];
+    }
+
+    function buildKeyboard() {
+      keyboardEl.innerHTML = "";
+      ROWS.forEach(row => {
+        const rowEl = document.createElement("div");
+        rowEl.className = "row";
+        row.forEach(letter => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "key" + (SPECIAL.has(letter) ? " special" : "");
+          btn.textContent = letter;
+          btn.addEventListener("click", () => press(letter));
+          rowEl.appendChild(btn);
+        });
+        keyboardEl.appendChild(rowEl);
+      });
+    }
+
+    function renderSlots() {
+      const w = current().word;
+      slotsEl.innerHTML = "";
+      for (let i = 0; i < w.length; i++) {
+        const slot = document.createElement("div");
+        slot.className = "slot" + (typed[i] ? " filled" : "");
+        slot.textContent = typed[i] || "";
+        slotsEl.appendChild(slot);
+      }
+    }
+
+    function maskedHint(word) {
+      const letters = word.split("");
+      const n = letters.length;
+      // Reveal roughly 1/3 of letters (at least 1, never all). Prefer first letter.
+      let revealCount = Math.max(1, Math.floor(n / 3));
+      if (revealCount >= n) revealCount = Math.max(1, n - 1);
+      const idxs = new Set([0]);
+      const pool = [];
+      for (let i = 1; i < n; i++) pool.push(i);
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      for (const i of pool) {
+        if (idxs.size >= revealCount) break;
+        idxs.add(i);
+      }
+      return letters.map((ch, i) => idxs.has(i) ? ch : "·").join(" ");
+    }
+
+    function showWord() {
+      const item = current();
+      typed = [];
+      emojiEl.textContent = item.emoji;
+      hintEl.textContent = maskedHint(item.word);
+      progressEl.textContent = (index + 1) + " / " + order.length;
+      renderSlots();
+      speak(item.word);
+    }
+
+    function press(letter) {
+      const w = current().word;
+      if (typed.length >= w.length) return;
+
+      const pos = typed.length;
+      typed.push(letter);
+      renderSlots();
+
+      const slots = slotsEl.children;
+      if (letter === w[pos]) {
+        slots[pos].classList.add("ok");
+        if (typed.join("") === w) {
+          win();
+        }
+      } else {
+        slots[pos].classList.add("bad");
+        setTimeout(() => {
+          typed.pop();
+          renderSlots();
+        }, 280);
+      }
+    }
+
+    function backspace() {
+      if (!typed.length) return;
+      typed.pop();
+      renderSlots();
+    }
+
+    function nextWord() {
+      index = (index + 1) % order.length;
+      if (index === 0) order = shuffle(WORDS);
+      showWord();
+    }
+
+    const cheers = ["Šaunu! ⭐", "Puiku! 🎉", "Teisingai! 👏", "Valio! 🌈", "Super! ✨"];
+
+    function win() {
+      burstEl.textContent = cheers[Math.floor(Math.random() * cheers.length)];
+      celebrateEl.classList.add("show");
+      speak("šaunu");
+      setTimeout(() => {
+        celebrateEl.classList.remove("show");
+        nextWord();
+      }, 1100);
+    }
+
+    function speak(text) {
+      try {
+        if (!window.speechSynthesis) return;
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "lt-LT";
+        u.rate = 0.9;
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+
+    document.getElementById("backBtn").addEventListener("click", backspace);
+    document.getElementById("nextBtn").addEventListener("click", nextWord);
+    document.getElementById("speakBtn").addEventListener("click", () => speak(current().word));
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Backspace") {
+        e.preventDefault();
+        backspace();
+        return;
+      }
+      if (e.key === "ArrowRight" || e.key === "Enter") {
+        nextWord();
+        return;
+      }
+      const k = e.key.toLocaleUpperCase('lt-LT');
+      const all = ROWS.flat();
+      if (all.includes(k)) press(k);
+    });
+
+    order = shuffle(WORDS);
+    buildKeyboard();
+    showWord();
+  </script>
+</body>
+</html>

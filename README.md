@@ -1,1 +1,1 @@
-# vaiku-zaidimai
+Statinių vaikų žaidimų rinkinys, publikuojamas per GitHub Pages.

@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0f3d2e" />
+  <title>Stulpeliu meistras</title>
+  <style>
+    :root {
+      --bg: #0f3d2e;
+      --card: #164a38;
+      --ink: #f4fff8;
+      --muted: #a8d5c0;
+      --accent: #ffc857;
+      --good: #3dde8c;
+      --bad: #ff6b7a;
+      --slot: #0a2a20;
+      --line: #2f6b55;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(900px 500px at 20% -10%, #1f7a57 0%, transparent 50%),
+        radial-gradient(700px 400px at 100% 100%, #2a5a3e 0%, transparent 45%),
+        var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 12px 28px;
+    }
+    .wrap { width: min(440px, 100%); }
+    h1 {
+      margin: 2px 0 4px;
+      text-align: center;
+      font-size: clamp(1.35rem, 5vw, 1.85rem);
+      font-weight: 900;
+    }
+    .sub { text-align: center; color: var(--muted); margin-bottom: 12px; font-size: 0.95rem; }
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .stat {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+    .stat .l { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+    .stat .v { font-size: 1.2rem; font-weight: 900; margin-top: 2px; }
+    .screen {
+      background: rgba(0,0,0,0.22);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 26px;
+      padding: 18px 14px;
+      min-height: 420px;
+    }
+    .hidden { display: none !important; }
+    .modes, .opts, .actions {
+      display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 10px 0;
+    }
+    button.pill {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 16px;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      background: var(--accent);
+      color: #143126;
+    }
+    button.pill.ghost {
+      background: transparent;
+      color: var(--ink);
+      border: 2px solid rgba(255,255,255,0.22);
+    }
+    button.pill.active { outline: 3px solid #fff; }
+    .hint { text-align: center; color: var(--muted); font-size: 0.92rem; margin-top: 8px; }
+
+    .board {
+      display: flex;
+      justify-content: center;
+      margin: 8px 0 14px;
+    }
+    .column {
+      font-variant-numeric: tabular-nums;
+      font-weight: 900;
+      font-size: clamp(2rem, 10vw, 2.7rem);
+      line-height: 1.15;
+      text-align: right;
+      position: relative;
+      padding: 8px 6px 6px 28px;
+    }
+    .carry-row, .num-row, .ans-row {
+      display: grid;
+      grid-template-columns: 28px repeat(3, 52px);
+      gap: 6px;
+      align-items: center;
+      justify-content: end;
+    }
+    .carry-row { min-height: 36px; margin-bottom: 4px; }
+    .op {
+      grid-column: 1;
+      text-align: center;
+      color: var(--accent);
+      font-size: 1.6rem;
+    }
+    .digit, .carry, .ans {
+      width: 52px;
+      height: 56px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: transparent;
+    }
+    .carry {
+      height: 34px;
+      font-size: 1rem;
+      color: #9ad7ff;
+      opacity: 0.95;
+    }
+    .digit { background: rgba(255,255,255,0.04); }
+    .ans {
+      background: var(--slot);
+      border: 3px solid var(--line);
+      cursor: pointer;
+    }
+    .ans.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(255,200,87,0.25);
+      animation: pulse 1s ease infinite;
+    }
+    .ans.ok { border-color: var(--good); background: #124a32; }
+    .ans.bad { border-color: var(--bad); background: #4a1820; animation: shake .35s; }
+    .rule {
+      height: 4px;
+      background: var(--accent);
+      border-radius: 4px;
+      margin: 8px 0;
+      grid-column: 2 / -1;
+    }
+    .place-labels {
+      display: grid;
+      grid-template-columns: 28px repeat(3, 52px);
+      gap: 6px;
+      justify-content: end;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 0.04em;
+    }
+    @keyframes pulse {
+      50% { transform: scale(1.04); }
+    }
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+    .pad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      max-width: 280px;
+      margin: 0 auto;
+    }
+    button.key {
+      border: none;
+      border-radius: 16px;
+      height: 56px;
+      font-size: 1.55rem;
+      font-weight: 900;
+      background: #fff;
+      color: #143126;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #b7d7c6;
+    }
+    button.key:active { transform: translateY(2px); box-shadow: none; }
+    button.key.wide { grid-column: span 2; }
+    button.key.muted { background: #cfe8db; }
+    .msg {
+      text-align: center;
+      min-height: 1.4em;
+      margin: 12px 0 4px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    .msg.good { color: var(--good); }
+    .msg.bad { color: #ff9aa5; }
+    .coach {
+      text-align: center;
+      font-size: 0.95rem;
+      color: #9ad7ff;
+      font-weight: 700;
+      min-height: 1.3em;
+      margin-bottom: 8px;
+    }
+    .boom {
+      position: fixed; inset: 0; display: none; place-items: center;
+      background: rgba(10,40,30,0.55); z-index: 20; pointer-events: none;
+    }
+    .boom.show { display: grid; }
+    .boom .txt {
+      font-size: clamp(1.8rem, 8vw, 2.8rem);
+      font-weight: 900;
+      text-align: center;
+      animation: pop .65s ease;
+    }
+    @keyframes pop {
+      0% { transform: scale(.4); opacity: 0; }
+      45% { transform: scale(1.12); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>🧱 Stulpeliu meistras</h1>
+    <div class="sub">Rašyk nuo dešinės — vienetai, dešimtys, šimtai</div>
+
+    <div class="hud">
+      <div class="stat"><div class="l">Taškai</div><div class="v" id="score">0</div></div>
+      <div class="stat"><div class="l">Serija</div><div class="v" id="streak">0</div></div>
+      <div class="stat"><div class="l">Tikslas</div><div class="v" id="goal">0/10</div></div>
+    </div>
+
+    <div class="screen" id="menu">
+      <div style="text-align:center;font-size:3rem;margin:8px 0;">🧮</div>
+      <div style="text-align:center;font-weight:800;margin-bottom:6px;">Pasirink veiksmą</div>
+      <div class="modes">
+        <button class="pill active" data-op="+" type="button">➕ Sudėtis</button>
+        <button class="pill ghost" data-op="-" type="button">➖ Atimtis</button>
+        <button class="pill ghost" data-op="mix" type="button">🎲 Mišrus</button>
+      </div>
+      <div style="text-align:center;font-weight:800;margin:14px 0 6px;">Sunkumas</div>
+      <div class="opts">
+        <button class="pill active" data-diff="easy" type="button">Be perskaičiavimo</button>
+        <button class="pill ghost" data-diff="hard" type="button">Su perskaičiavimu</button>
+      </div>
+      <div class="actions">
+        <button class="pill" id="startBtn" type="button">Pradėti</button>
+      </div>
+      <div class="hint">Atsakymą rašyk skaitmuo po skaitmens, kaip mokykloje</div>
+    </div>
+
+    <div class="screen hidden" id="game">
+      <div class="coach" id="coach">Pradėk nuo vienetų ↓</div>
+      <div class="board">
+        <div class="column" id="column"></div>
+      </div>
+      <div class="msg" id="feedback"></div>
+      <div class="pad" id="pad"></div>
+      <div class="actions">
+        <button class="pill ghost" id="menuBtn" type="button">Meniu</button>
+        <button class="pill ghost" id="skipBtn" type="button">Kitas →</button>
+      </div>
+    </div>
+
+    <div class="screen hidden" id="over">
+      <div style="text-align:center;font-size:3rem;">🏆</div>
+      <div style="text-align:center;font-size:1.4rem;font-weight:900;" id="overTitle">Šaunu!</div>
+      <div class="msg" id="overMsg"></div>
+      <div class="actions">
+        <button class="pill" id="againBtn" type="button">Dar 10</button>
+        <button class="pill ghost" id="toMenuBtn" type="button">Meniu</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="boom" id="boom"><div class="txt" id="boomTxt">Šaunu!</div></div>
+
+  <script>
+    const menuEl = document.getElementById("menu");
+    const gameEl = document.getElementById("game");
+    const overEl = document.getElementById("over");
+    const columnEl = document.getElementById("column");
+    const feedbackEl = document.getElementById("feedback");
+    const coachEl = document.getElementById("coach");
+    const padEl = document.getElementById("pad");
+    const scoreEl = document.getElementById("score");
+    const streakEl = document.getElementById("streak");
+    const goalEl = document.getElementById("goal");
+
+    let opMode = "+";
+    let hard = false;
+    let score = 0, streak = 0, done = 0;
+    const TARGET = 10;
+
+    let topN = 0, botN = 0, op = "+";
+    let answerDigits = []; // expected bottom result digits left-padded to 3
+    let carryDigits = [];  // carry/borrow hints above columns (for display)
+    let typed = ["","",""]; // hundreds,tens,ones — we fill from ones
+    let cursor = 2; // start at ones
+    let locked = false;
+
+    document.querySelectorAll("[data-op]").forEach(btn => {
+      btn.onclick = () => {
+        opMode = btn.dataset.op;
+        document.querySelectorAll("[data-op]").forEach(b => b.className = "pill ghost");
+        btn.className = "pill active";
+      };
+    });
+    document.querySelectorAll("[data-diff]").forEach(btn => {
+      btn.onclick = () => {
+        hard = btn.dataset.diff === "hard";
+        document.querySelectorAll("[data-diff]").forEach(b => b.className = "pill ghost");
+        btn.className = "pill active";
+      };
+    });
+
+    function show(el) {
+      [menuEl, gameEl, overEl].forEach(x => x.classList.add("hidden"));
+      el.classList.remove("hidden");
+    }
+
+    function updateHud() {
+      scoreEl.textContent = score;
+      streakEl.textContent = streak;
+      goalEl.textContent = done + "/" + TARGET;
+    }
+
+    function beep(ok) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.connect(g); g.connect(ctx.destination);
+        o.type = "sine";
+        o.frequency.value = ok ? 700 : 170;
+        g.gain.value = 0.07;
+        o.start();
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.2);
+        o.stop(ctx.currentTime + 0.25);
+      } catch (_) {}
+    }
+
+    function flash(t) {
+      document.getElementById("boomTxt").textContent = t;
+      document.getElementById("boom").classList.add("show");
+      setTimeout(() => document.getElementById("boom").classList.remove("show"), 650);
+    }
+
+    function digits3(n) {
+      const s = String(Math.abs(n)).padStart(3, " ");
+      return s.split("");
+    }
+
+    function makeProblem() {
+      op = opMode === "mix" ? (Math.random() < 0.5 ? "+" : "-") : opMode;
+      let a, b;
+      if (!hard) {
+        // no carry / no borrow
+        if (op === "+") {
+          const o1 = Math.floor(Math.random() * 5);
+          const o2 = Math.floor(Math.random() * (10 - o1));
+          const t1 = Math.floor(Math.random() * 5) + (Math.random() < 0.5 ? 0 : 1);
+          const t2 = Math.floor(Math.random() * (10 - t1));
+          a = t1 * 10 + o1;
+          b = t2 * 10 + o2;
+          if (Math.random() < 0.35) { a += 100 * Math.floor(Math.random() * 2); }
+        } else {
+          const o1 = 1 + Math.floor(Math.random() * 9);
+          const o2 = Math.floor(Math.random() * (o1 + 1));
+          const t1 = 1 + Math.floor(Math.random() * 8);
+          const t2 = Math.floor(Math.random() * (t1 + 1));
+          a = t1 * 10 + o1;
+          b = t2 * 10 + o2;
+        }
+      } else {
+        // with carry / borrow
+        if (op === "+") {
+          const o1 = 5 + Math.floor(Math.random() * 5);
+          const o2 = 10 - o1 + Math.floor(Math.random() * o1);
+          const t1 = Math.floor(Math.random() * 9);
+          const t2 = Math.floor(Math.random() * 9);
+          a = t1 * 10 + (o1 % 10);
+          b = t2 * 10 + (o2 % 10);
+          // ensure ones carry
+          if ((a % 10) + (b % 10) < 10) a = a - (a % 10) + 7, b = b - (b % 10) + 5;
+          if (Math.random() < 0.5) a += 100;
+        } else {
+          // ensure ones borrow
+          const o1 = Math.floor(Math.random() * 5);
+          const o2 = o1 + 1 + Math.floor(Math.random() * (9 - o1));
+          const t1 = 2 + Math.floor(Math.random() * 7);
+          const t2 = Math.floor(Math.random() * t1);
+          a = t1 * 10 + o1;
+          b = t2 * 10 + o2;
+        }
+      }
+      if (op === "-" && b > a) [a, b] = [b, a];
+      topN = a; botN = b;
+      const res = op === "+" ? a + b : a - b;
+      const rs = String(res).padStart(3, "0");
+      answerDigits = rs.split("");
+      // compute carries for addition display / borrow marks lightly
+      carryDigits = ["", "", ""];
+      if (op === "+") {
+        const a1 = a % 10, b1 = b % 10;
+        const c1 = Math.floor((a1 + b1) / 10);
+        const a2 = Math.floor(a / 10) % 10, b2 = Math.floor(b / 10) % 10;
+        const c2 = Math.floor((a2 + b2 + c1) / 10);
+        if (c1) carryDigits[1] = "¹"; // above tens
+        if (c2) carryDigits[0] = "¹"; // above hundreds
+        // show tiny 1 above the next column: store above tens/hundreds slots
+        carryDigits = [c2 ? "1" : "", c1 ? "1" : "", ""];
+      }
+      typed = ["", "", ""];
+      cursor = 2;
+      locked = false;
+      render();
+      coachEl.textContent = "Pradėk nuo vienetų (dešinėje)";
+      feedbackEl.textContent = "";
+      feedbackEl.className = "msg";
+    }
+
+    function render() {
+      const top = digits3(topN);
+      const bot = digits3(botN);
+      const cell = (ch, cls="") => `<div class="${cls}">${ch === " " ? "" : ch}</div>`;
+      const showCarry = (i) => {
+        if (!carryDigits[i]) return "";
+        // show carry above next column after ones digit entered
+        if (typed[2] !== "" && i <= 1) return carryDigits[i];
+        return "";
+      };
+      columnEl.innerHTML = `
+        <div class="carry-row">
+          <div></div>
+          ${[0,1,2].map(i => `<div class="carry">${showCarry(i)}</div>`).join("")}
+        </div>
+        <div class="num-row">
+          <div></div>
+          ${top.map(d => cell(d, "digit")).join("")}
+        </div>
+        <div class="num-row">
+          <div class="op">${op === "-" ? "−" : "+"}</div>
+          ${bot.map(d => cell(d, "digit")).join("")}
+        </div>
+        <div style="display:grid;grid-template-columns:28px 1fr;gap:6px;align-items:center;margin:6px 0;">
+          <div></div>
+          <div style="height:4px;background:var(--accent);border-radius:4px;"></div>
+        </div>
+        <div class="ans-row" id="ansRow">
+          <div></div>
+          ${[0,1,2].map(i => {
+            const show = typed[i] === "0" && i === 0 && answerDigits[0] === "0" ? "" : typed[i];
+            const active = i === cursor && !locked ? " active" : "";
+            const blank = (i === 0 && answerDigits[0] === "0" && cursor > 0 && typed[0] === "") ? ' style="visibility:hidden"' : "";
+            return `<div class="ans${active}" data-i="${i}"${blank}>${show}</div>`;
+          }).join("")}
+        </div>
+        <div class="place-labels"><div></div><div>Š</div><div>D</div><div>V</div></div>
+      `;
+      columnEl.querySelectorAll(".ans").forEach(el => {
+        el.onclick = () => {
+          if (locked) return;
+          const i = +el.dataset.i;
+          // only allow current or already filled to re-edit from right flow: allow jump only to <= filled+1 from right
+          if (i === cursor || typed[i] !== "") {
+            cursor = i;
+            render();
+          }
+        };
+      });
+    }
+
+    function buildPad() {
+      padEl.innerHTML = "";
+      [1,2,3,4,5,6,7,8,9,"⌫",0,"OK"].forEach(k => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "key" + (k === "⌫" || k === "OK" ? " muted" : "");
+        btn.textContent = k;
+        btn.onclick = () => onKey(k);
+        padEl.appendChild(btn);
+      });
+    }
+
+    function onKey(k) {
+      if (locked) return;
+      if (k === "⌫") {
+        if (typed[cursor] !== "") typed[cursor] = "";
+        else if (cursor < 2) { cursor++; typed[cursor] = ""; }
+        render();
+        return;
+      }
+      if (k === "OK") {
+        checkAll();
+        return;
+      }
+      typed[cursor] = String(k);
+      // validate this digit immediately
+      const expected = answerDigits[cursor];
+      // for leading hundred 0, accept empty as done when moving left of needed
+      if (typed[cursor] !== expected) {
+        locked = true;
+        render();
+        columnEl.querySelector(`.ans[data-i="${cursor}"]`)?.classList.add("bad");
+        beep(false);
+        feedbackEl.className = "msg bad";
+        feedbackEl.textContent = "Pataisyk šį skaitmenį";
+        streak = 0;
+        updateHud();
+        setTimeout(() => {
+          typed[cursor] = "";
+          locked = false;
+          render();
+          feedbackEl.textContent = "";
+          feedbackEl.className = "msg";
+        }, 450);
+        return;
+      }
+      beep(true);
+      // show carry after ones entered on hard add
+      if (cursor > 0) cursor--;
+      // skip hidden leading zero hundreds
+      if (cursor === 0 && answerDigits[0] === "0") {
+        typed[0] = "0";
+        finishCorrect();
+        return;
+      }
+      if (cursor < 0 || (cursor === 0 && typed[0] !== "" && typed[1] !== "" && typed[2] !== "")) {
+        finishCorrect();
+        return;
+      }
+      // if all required filled
+      const need = answerDigits[0] === "0" ? [1,2] : [0,1,2];
+      if (need.every(i => typed[i] !== "")) finishCorrect();
+      else {
+        coachEl.textContent = cursor === 1 ? "Dabar dešimtys" : cursor === 0 ? "Dabar šimtai" : "Vienetai";
+        render();
+      }
+    }
+
+    function finishCorrect() {
+      locked = true;
+      render();
+      columnEl.querySelectorAll(".ans").forEach(el => el.classList.add("ok"));
+      streak++;
+      done++;
+      const bonus = 10 + Math.min(30, streak * 4);
+      score += bonus;
+      feedbackEl.className = "msg good";
+      feedbackEl.textContent = `Teisingai! +${bonus}`;
+      coachEl.textContent = op === "+" ? `${topN} + ${botN} = ${topN + botN}` : `${topN} − ${botN} = ${topN - botN}`;
+      updateHud();
+      if (streak === 3) flash("Serija ×3! 🔥");
+      if (streak === 5) flash("Stulpelių meistras! 🧱");
+      if (done >= TARGET) setTimeout(win, 800);
+      else setTimeout(makeProblem, 900);
+    }
+
+    function checkAll() {
+      const need = answerDigits[0] === "0" ? [1,2] : [0,1,2];
+      if (!need.every(i => typed[i] !== "")) {
+        feedbackEl.className = "msg bad";
+        feedbackEl.textContent = "Užpildyk visus langelius";
+        return;
+      }
+      if (need.every(i => typed[i] === answerDigits[i])) finishCorrect();
+      else {
+        beep(false);
+        streak = 0;
+        updateHud();
+        feedbackEl.className = "msg bad";
+        feedbackEl.textContent = "Dar ne — taisyk skaitmenis";
+      }
+    }
+
+    function win() {
+      show(overEl);
+      document.getElementById("overTitle").textContent = "Misija įvykdyta!";
+      document.getElementById("overMsg").textContent = `10 teisingų · ${score} taškų`;
+      flash("🏆");
+    }
+
+    function start() {
+      score = 0; streak = 0; done = 0;
+      updateHud();
+      show(gameEl);
+      makeProblem();
+    }
+
+    document.getElementById("startBtn").onclick = start;
+    document.getElementById("againBtn").onclick = start;
+    document.getElementById("menuBtn").onclick = () => show(menuEl);
+    document.getElementById("toMenuBtn").onclick = () => show(menuEl);
+    document.getElementById("skipBtn").onclick = () => { if (!locked) makeProblem(); };
+
+    buildPad();
+    updateHud();
+  </script>
+</body>
+</html>
