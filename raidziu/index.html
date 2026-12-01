@@ -2,6 +2,7 @@
 <html lang="lt">
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Cache-Control" content="no-cache" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#7ec8ff" />
@@ -18,9 +19,14 @@
       --key-border: #c9dff5;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      height: 100%;
+      overflow: hidden;
+    }
     body {
       margin: 0;
       min-height: 100dvh;
+      max-height: 100dvh;
       font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
       background:
         radial-gradient(circle at 10% 10%, #ffe8b8 0, transparent 40%),
@@ -30,33 +36,36 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 16px 8px 28px;
+      padding: 6px 6px 8px;
     }
     h1 {
-      margin: 4px 0 12px;
-      font-size: clamp(1.4rem, 5vw, 2rem);
+      margin: 2px 0 6px;
+      font-size: clamp(1.15rem, 4.5vw, 1.65rem);
       font-weight: 800;
       letter-spacing: 0.02em;
+      flex-shrink: 0;
     }
     .card {
       width: min(560px, 100%);
       background: var(--card);
-      border-radius: 28px;
+      border-radius: 22px;
       box-shadow: 0 12px 30px rgba(40, 80, 120, 0.12);
-      padding: 22px 18px 18px;
+      padding: 12px 12px 10px;
       text-align: center;
+      flex-shrink: 1;
+      min-height: 0;
     }
     .emoji {
-      font-size: clamp(4rem, 18vw, 6rem);
+      font-size: clamp(2.75rem, 14vw, 5rem);
       line-height: 1;
       margin: 4px 0 8px;
       filter: drop-shadow(0 6px 0 rgba(0,0,0,0.05));
       user-select: none;
     }
     .hint {
-      font-size: clamp(1.1rem, 4vw, 1.35rem);
+      font-size: clamp(0.95rem, 3.6vw, 1.25rem);
       opacity: 0.75;
-      margin-bottom: 14px;
+      margin-bottom: 8px;
       min-height: 1.4em;
       letter-spacing: 0.08em;
       font-weight: 700;
@@ -67,8 +76,8 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: 8px;
-      margin: 8px 0 18px;
-      min-height: 72px;
+      margin: 4px 0 10px;
+      min-height: 58px;
     }
     .slot {
       width: clamp(46px, 11vw, 62px);
@@ -111,53 +120,70 @@
     .keyboard {
       width: min(560px, 100%);
       max-width: 100%;
-      margin-top: 12px;
+      margin-top: 6px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      padding: 0 2px;
+      gap: 5px;
+      padding: 0 4px;
+      flex-shrink: 0;
     }
     .row {
       display: flex;
       justify-content: center;
-      gap: 3px;
+      gap: 4px;
       flex-wrap: nowrap;
       width: 100%;
     }
+    .row.pad { padding: 0 10px; }
     button.key {
       flex: 1 1 0;
       min-width: 0;
-      max-width: 44px;
-      height: clamp(42px, 10vw, 54px);
-      padding: 0;
+      min-height: 44px;
+      height: clamp(40px, 9.5vw, 52px);
+      padding: 0 2px;
       border: 2px solid var(--key-border);
-      border-radius: 12px;
+      border-radius: 10px;
       background: var(--key);
-      font-size: clamp(1.05rem, 3.8vw, 1.45rem);
+      font-size: clamp(0.95rem, 3.2vw, 1.35rem);
       font-weight: 800;
       color: var(--ink);
       cursor: pointer;
-      box-shadow: 0 2px 0 #b7d3ef;
+      box-shadow: 0 3px 0 #b7d3ef;
       text-transform: uppercase;
+      touch-action: manipulation;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
     }
-    button.key:active { transform: translateY(2px); box-shadow: none; }
-    button.key.special {
+    button.key:active,
+    button.key.pressed {
+      transform: translateY(3px);
+      box-shadow: 0 0 0 #b7d3ef;
+    }
+    button.key.lt {
       background: #fff0d8;
       border-color: #f0c98a;
       box-shadow: 0 3px 0 #e2b56a;
+      color: #5a3d10;
+    }
+    button.key.lt:active,
+    button.key.lt.pressed {
+      box-shadow: 0 0 0 #e2b56a;
+    }
+    button.key.wide {
+      flex: 1.6 1 0;
+      font-size: clamp(0.85rem, 3vw, 1.1rem);
     }
     .actions {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       justify-content: center;
-      margin-top: 14px;
+      margin-top: 8px;
       flex-wrap: wrap;
     }
     button.action {
       border: none;
       border-radius: 999px;
-      padding: 12px 20px;
-      font-size: 1.05rem;
+      padding: 10px 16px;
+      font-size: 0.95rem;
       font-weight: 800;
       cursor: pointer;
       color: #fff;
@@ -190,9 +216,18 @@
       100% { transform: scale(1); opacity: 1; }
     }
     .footer {
-      margin-top: 14px;
-      font-size: 0.85rem;
+      margin-top: 4px;
+      font-size: 0.75rem;
       opacity: 0.55;
+      flex-shrink: 0;
+    }
+    .kb-trap {
+      position: fixed;
+      opacity: 0;
+      pointer-events: none;
+      width: 1px;
+      height: 1px;
+      left: -9999px;
     }
   </style>
 </head>
@@ -212,6 +247,7 @@
 
   <div class="keyboard" id="keyboard" aria-label="Klaviatūra"></div>
   <div class="footer">Paliesk raides ir sudėk žodį</div>
+  <input class="kb-trap" id="kbTrap" type="text" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="characters" aria-hidden="true" tabindex="-1" />
 
   <div class="celebrate" id="celebrate"><div class="burst" id="burst">Šaunu! ⭐</div></div>
 
@@ -243,14 +279,11 @@
       { word: "UOGA", emoji: "🫐" }
     ];
 
-    const ROWS = [
-      ["A","Ą","B","C","Č","D","E","Ę","Ė"],
-      ["F","G","H","I","Į","Y","J","K","L"],
-      ["M","N","O","P","R","S","Š","T"],
-      ["U","Ų","Ū","V","Z","Ž"]
-    ];
-
-    const SPECIAL = new Set(["Ą","Č","Ę","Ė","Į","Š","Ų","Ū","Ž"]);
+    const LT_ROW = ["Ą", "Č", "Ę", "Ė", "Į", "Š", "Ų", "Ū", "Ž"];
+    const Q_ROW = ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"];
+    const A_ROW = ["A", "S", "D", "F", "G", "H", "J", "K", "L"];
+    const Z_ROW = ["Z", "X", "C", "V", "B", "N", "M"];
+    const ALL_KEYS = [...LT_ROW, ...Q_ROW, ...A_ROW, ...Z_ROW];
 
     let order = [];
     let index = 0;
@@ -277,21 +310,50 @@
       return order[index];
     }
 
+    function addKeyBtn(parent, label, onPress, extraClass = "") {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "key " + extraClass;
+      btn.textContent = label;
+      btn.setAttribute("aria-label", label);
+      const fire = () => onPress();
+      btn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        btn.classList.add("pressed");
+        fire();
+      });
+      const up = () => btn.classList.remove("pressed");
+      btn.addEventListener("pointerup", up);
+      btn.addEventListener("pointerleave", up);
+      btn.addEventListener("pointercancel", up);
+      btn.addEventListener("click", (e) => e.preventDefault());
+      parent.appendChild(btn);
+      return btn;
+    }
+
     function buildKeyboard() {
       keyboardEl.innerHTML = "";
-      ROWS.forEach(row => {
-        const rowEl = document.createElement("div");
-        rowEl.className = "row";
-        row.forEach(letter => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "key" + (SPECIAL.has(letter) ? " special" : "");
-          btn.textContent = letter;
-          btn.addEventListener("click", () => press(letter));
-          rowEl.appendChild(btn);
-        });
-        keyboardEl.appendChild(rowEl);
-      });
+
+      const ltEl = document.createElement("div");
+      ltEl.className = "row";
+      LT_ROW.forEach((letter) => addKeyBtn(ltEl, letter, () => press(letter), "lt"));
+      keyboardEl.appendChild(ltEl);
+
+      const qEl = document.createElement("div");
+      qEl.className = "row";
+      Q_ROW.forEach((letter) => addKeyBtn(qEl, letter, () => press(letter)));
+      keyboardEl.appendChild(qEl);
+
+      const aEl = document.createElement("div");
+      aEl.className = "row pad";
+      A_ROW.forEach((letter) => addKeyBtn(aEl, letter, () => press(letter)));
+      keyboardEl.appendChild(aEl);
+
+      const zEl = document.createElement("div");
+      zEl.className = "row pad";
+      Z_ROW.forEach((letter) => addKeyBtn(zEl, letter, () => press(letter)));
+      addKeyBtn(zEl, "⌫", backspace, "wide");
+      keyboardEl.appendChild(zEl);
     }
 
     function renderSlots() {
@@ -407,9 +469,8 @@
         nextWord();
         return;
       }
-      const k = e.key.toLocaleUpperCase('lt-LT');
-      const all = ROWS.flat();
-      if (all.includes(k)) press(k);
+      const k = e.key.length === 1 ? e.key.toLocaleUpperCase("lt-LT") : "";
+      if (ALL_KEYS.includes(k)) press(k);
     });
 
     order = shuffle(WORDS);
