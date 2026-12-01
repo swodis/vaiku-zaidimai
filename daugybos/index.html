@@ -9,8 +9,6 @@
   <style>
     :root {
       --bg0: #120a2e;
-      --bg1: #2a1460;
-      --card: rgba(255,255,255,0.08);
       --ink: #f7f3ff;
       --muted: #c9b8ff;
       --accent: #ffb347;
@@ -19,467 +17,866 @@
       --glow: #7a5cff;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
+    html, body {
       margin: 0;
-      min-height: 100dvh;
+      height: 100%;
+      overflow: hidden;
       font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
       color: var(--ink);
-      background:
-        radial-gradient(1200px 600px at 50% -10%, #4b2aa8 0%, transparent 55%),
-        radial-gradient(800px 400px at 100% 100%, #1f6f8a 0%, transparent 45%),
-        linear-gradient(180deg, var(--bg0), var(--bg1));
-      overflow-x: hidden;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 14px 12px 24px;
-    }
-    .stars {
-      position: fixed; inset: 0; pointer-events: none; z-index: 0;
-      background-image:
-        radial-gradient(2px 2px at 20% 30%, #fff8, transparent),
-        radial-gradient(1.5px 1.5px at 70% 20%, #fff6, transparent),
-        radial-gradient(1px 1px at 40% 70%, #fff5, transparent),
-        radial-gradient(2px 2px at 85% 60%, #fff7, transparent),
-        radial-gradient(1px 1px at 10% 80%, #fff4, transparent),
-        radial-gradient(1.5px 1.5px at 55% 45%, #fff5, transparent);
-      animation: twinkle 4s ease-in-out infinite alternate;
-    }
-    @keyframes twinkle { to { opacity: 0.65; } }
-    .wrap { position: relative; z-index: 1; width: min(560px, 100%); }
-    h1 {
-      margin: 4px 0 2px;
-      text-align: center;
-      font-size: clamp(1.35rem, 5vw, 1.9rem);
-      font-weight: 900;
-      letter-spacing: 0.02em;
-    }
-    .sub {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.95rem;
-      margin-bottom: 14px;
-    }
-    .hud {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .stat {
-      background: var(--card);
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 16px;
-      padding: 10px 8px;
-      text-align: center;
-      backdrop-filter: blur(6px);
-    }
-    .stat .l { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
-    .stat .v { font-size: 1.25rem; font-weight: 900; margin-top: 2px; }
-    .rocket-track {
-      height: 18px;
-      border-radius: 999px;
-      background: rgba(0,0,0,0.35);
-      border: 1px solid rgba(255,255,255,0.12);
-      overflow: hidden;
-      margin: 4px 0 16px;
-      position: relative;
-    }
-    .fuel {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #ff7a3d, #ffd166, #3dde8c);
-      transition: width .35s ease;
-      box-shadow: 0 0 16px #ffb347aa;
-    }
-    .rocket {
-      position: absolute;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      left: 0%;
-      font-size: 1.35rem;
-      transition: left .35s ease;
-      filter: drop-shadow(0 0 8px #ffb347aa);
-    }
-    .screen {
-      background: var(--card);
-      border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 28px;
-      padding: 22px 16px 18px;
-      text-align: center;
-      backdrop-filter: blur(8px);
-      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
-      min-height: 340px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-    .planet {
-      font-size: clamp(3rem, 14vw, 4.5rem);
-      line-height: 1;
-      margin-bottom: 8px;
-      animation: float 2.8s ease-in-out infinite;
-    }
-    @keyframes float {
-      0%,100% { transform: translateY(0); }
-      50% { transform: translateY(-8px); }
-    }
-    .quest {
-      font-size: clamp(2.2rem, 10vw, 3.2rem);
-      font-weight: 900;
-      margin: 6px 0 18px;
-      letter-spacing: 0.04em;
-    }
-    .answers {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    button.ans {
-      border: none;
-      border-radius: 18px;
-      padding: 18px 10px;
-      font-size: clamp(1.4rem, 6vw, 1.85rem);
-      font-weight: 900;
-      color: #1a1040;
-      background: #fff;
-      cursor: pointer;
-      box-shadow: 0 5px 0 #c9b8ff;
-      transition: transform .1s, background .15s, color .15s;
-    }
-    button.ans:active { transform: translateY(3px); box-shadow: none; }
-    button.ans.ok { background: var(--good); color: #063; box-shadow: 0 5px 0 #1ea35a; }
-    button.ans.bad { background: var(--bad); color: #fff; box-shadow: 0 5px 0 #b8334d; }
-    button.ans:disabled { opacity: 0.85; cursor: default; }
-    .menu-btns, .actions {
-      display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px;
-    }
-    button.pill {
-      border: none;
-      border-radius: 999px;
-      padding: 12px 18px;
-      font-weight: 800;
-      font-size: 1rem;
-      cursor: pointer;
-      color: #1a1040;
-      background: var(--accent);
-    }
-    button.pill.ghost {
-      background: transparent;
-      color: var(--ink);
-      border: 2px solid rgba(255,255,255,0.25);
-    }
-    .tables {
-      display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 10px 0 4px;
-    }
-    .tables label {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(255,255,255,0.15);
-      border-radius: 999px;
-      padding: 8px 12px;
-      font-weight: 800;
-      cursor: pointer;
+      background: var(--bg0);
+      touch-action: none;
       user-select: none;
     }
-    .tables input { width: 16px; height: 16px; }
-    .msg {
-      min-height: 1.4em;
-      color: var(--muted);
-      margin-top: 12px;
-      font-weight: 700;
+    #app {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
     }
-    .msg.good { color: var(--good); }
-    .msg.bad { color: #ff9aab; }
-    .hidden { display: none !important; }
-    .boom {
-      position: fixed; inset: 0; display: none; place-items: center;
-      background: rgba(18,10,46,0.55); z-index: 20; pointer-events: none;
+    #hud {
+      flex-shrink: 0;
+      padding: 10px 12px 6px;
+      background: linear-gradient(180deg, rgba(18,10,46,0.95), rgba(18,10,46,0.6));
+      z-index: 2;
     }
-    .boom.show { display: grid; }
-    .boom .txt {
-      font-size: clamp(2rem, 9vw, 3.2rem);
-      font-weight: 900;
-      text-align: center;
-      animation: pop .7s ease;
-      text-shadow: 0 0 24px #ffb347;
-    }
-    @keyframes pop {
-      0% { transform: scale(.4); opacity: 0; }
-      40% { transform: scale(1.15); opacity: 1; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-    .modes { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
-    .modes button.active { outline: 3px solid #fff; }
+  #hud h1 {
+    margin: 0;
+    text-align: center;
+    font-size: clamp(1rem, 4vw, 1.35rem);
+    font-weight: 900;
+  }
+  .hud-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+    font-size: 0.75rem;
+  }
+  .fuel-hero {
+    margin-top: 8px;
+    padding: 10px 12px;
+    border-radius: 18px;
+    background: rgba(0,0,0,0.35);
+    border: 2px solid rgba(255,179,71,0.45);
+    box-shadow: inset 0 0 24px rgba(255,179,71,0.12);
+  }
+  .fuel-hero.low { border-color: var(--bad); animation: fuelPulse 0.8s ease-in-out infinite alternate; }
+  @keyframes fuelPulse { from { box-shadow: inset 0 0 12px rgba(255,93,122,0.2); } to { box-shadow: inset 0 0 28px rgba(255,93,122,0.45); } }
+  .fuel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 6px;
+    gap: 8px;
+  }
+  .fuel-head .title { font-weight: 900; font-size: 1rem; }
+  .fuel-head .secs { font-weight: 900; font-size: clamp(1.25rem, 5vw, 1.6rem); color: var(--accent); text-shadow: 0 0 12px #ffb34788; }
+  .fuel-track {
+    flex: 1;
+    height: 18px;
+    border-radius: 999px;
+    background: rgba(0,0,0,0.45);
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .fuel-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #ff7a3d, #ffd166, var(--good));
+    box-shadow: 0 0 16px #ffb347cc;
+    transition: width 0.15s linear;
+  }
+  .fuel-fill.low { background: linear-gradient(90deg, var(--bad), #ff9a3d); }
+  .hud-box {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+    padding: 6px 4px;
+    text-align: center;
+  }
+  .hud-box .l { color: var(--muted); font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .hud-box .v { font-weight: 900; font-size: 1rem; margin-top: 2px; }
+  .quest-bar {
+    text-align: center;
+    font-size: clamp(1.5rem, 6vw, 2.2rem);
+    font-weight: 900;
+    margin: 8px 0 6px;
+    letter-spacing: 0.03em;
+    text-shadow: 0 0 20px var(--glow);
+  }
+  .timer-wrap {
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(255,255,255,0.15);
+    overflow: hidden;
+    margin-bottom: 4px;
+  }
+  .timer-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, var(--good), var(--accent));
+    transition: none;
+    box-shadow: 0 0 12px #ffb34788;
+  }
+  .timer-fill.warn { background: linear-gradient(90deg, #ff9a3d, var(--bad)); }
+  #gameCanvas {
+    flex: 1;
+    width: 100%;
+    display: block;
+    min-height: 0;
+  }
+  #controls {
+    flex-shrink: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 12px 16px max(16px, env(safe-area-inset-bottom));
+    background: linear-gradient(0deg, rgba(18,10,46,0.98), rgba(18,10,46,0.85));
+    z-index: 2;
+  }
+  .steer {
+    border: none;
+    border-radius: 20px;
+    min-height: 72px;
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: #1a1040;
+    background: linear-gradient(180deg, #e8dcff, var(--glow));
+    box-shadow: 0 6px 0 #4a2d99, 0 8px 24px rgba(122,92,255,0.35);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .steer:active, .steer.pressed {
+    transform: translateY(5px);
+    box-shadow: 0 1px 0 #4a2d99;
+  }
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(12,6,32,0.88);
+    backdrop-filter: blur(8px);
+    overflow-y: auto;
+  }
+  .overlay.show { display: flex; }
+  .panel {
+    width: min(420px, 100%);
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 28px;
+    padding: 22px 18px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.4);
+  }
+  .panel .big-emoji { font-size: clamp(3rem, 12vw, 4rem); line-height: 1; margin-bottom: 8px; }
+  .panel h2 { margin: 0 0 8px; font-size: 1.5rem; }
+  .panel p { color: var(--muted); margin: 8px 0; line-height: 1.45; }
+  .tables {
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 12px 0;
+  }
+  .tables label {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 999px;
+    padding: 8px 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .tables input { width: 16px; height: 16px; }
+  .modes { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 8px 0; }
+  .pill {
+    border: none;
+    border-radius: 999px;
+    padding: 12px 20px;
+    font-weight: 800;
+    font-size: 1rem;
+    cursor: pointer;
+    color: #1a1040;
+    background: var(--accent);
+    margin-top: 6px;
+  }
+  .pill.ghost {
+    background: transparent;
+    color: var(--ink);
+    border: 2px solid rgba(255,255,255,0.25);
+  }
+  .modes button.active { outline: 3px solid #fff; }
+  .toggle-row {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin-top: 10px; font-size: 0.9rem; color: var(--muted);
+  }
+  .flash {
+    position: fixed; inset: 0; z-index: 15; pointer-events: none;
+    display: none; place-items: center;
+    background: rgba(0,0,0,0.25);
+  }
+  .flash.show { display: grid; }
+  .flash span {
+    font-size: clamp(2rem, 10vw, 3rem);
+    font-weight: 900;
+    text-shadow: 0 0 30px var(--accent);
+    animation: pop .7s ease;
+  }
+  @keyframes pop {
+    0% { transform: scale(0.4); opacity: 0; }
+    50% { transform: scale(1.12); opacity: 1; }
+    100% { transform: scale(1); }
+  }
+  .toast {
+    position: fixed;
+    top: 42%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 8;
+    font-weight: 900;
+    font-size: 1.25rem;
+    padding: 12px 20px;
+    border-radius: 16px;
+    background: rgba(0,0,0,0.65);
+    border: 2px solid rgba(255,255,255,0.2);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .toast.show { opacity: 1; }
+  .toast.good { color: var(--good); border-color: var(--good); }
+  .toast.bad { color: #ff9aab; border-color: var(--bad); }
+  #hud.play-hidden { visibility: hidden; height: 0; padding: 0; overflow: hidden; }
+  #controls.play-hidden { visibility: hidden; height: 0; padding: 0; overflow: hidden; }
   </style>
 </head>
 <body>
-  <div class="stars"></div>
-  <div class="wrap">
-    <h1>🚀 Daugybos kosmosas</h1>
-    <div class="sub">Gelbėk planetą — teisingi atsakymai duoda degalų!</div>
-
-    <div class="hud">
-      <div class="stat"><div class="l">Taškai</div><div class="v" id="score">0</div></div>
-      <div class="stat"><div class="l">Serija</div><div class="v" id="streak">0</div></div>
-      <div class="stat"><div class="l">Gyvybės</div><div class="v" id="lives">❤️❤️❤️</div></div>
-    </div>
-    <div class="rocket-track" aria-hidden="true">
-      <div class="fuel" id="fuel"></div>
-      <div class="rocket" id="rocket">🚀</div>
-    </div>
-
-    <!-- MENU -->
-    <div class="screen" id="menu">
-      <div class="planet">🪐</div>
-      <div style="font-size:1.15rem;font-weight:800;margin-bottom:6px;">Pasirink lenteles</div>
-      <div class="tables" id="tables"></div>
-      <div class="modes">
-        <button class="pill active" id="modeEasy" type="button">😎 Lengvas</button>
-        <button class="pill ghost" id="modeHard" type="button">🔥 Greitas</button>
+  <div id="app">
+    <div id="hud" class="play-hidden">
+      <h1>🚀 Daugybos kosmosas</h1>
+      <div class="hud-row">
+        <div class="hud-box"><div class="l">Taškai</div><div class="v" id="scoreEl">0</div></div>
+        <div class="hud-box"><div class="l">Serija</div><div class="v" id="streakEl">0</div></div>
+        <div class="hud-box"><div class="l">Geriausia</div><div class="v" id="bestEl">0</div></div>
+        <div class="hud-box"><div class="l">Teisingi</div><div class="v" id="correctEl">0</div></div>
       </div>
-      <div class="menu-btns">
-        <button class="pill" id="startBtn" type="button">Startas!</button>
-      </div>
-      <div class="msg">4 pasirinkimai · kombos duoda daugiau taškų</div>
-    </div>
-
-    <!-- GAME -->
-    <div class="screen hidden" id="game">
-      <div class="planet" id="planet">🌍</div>
-      <div class="quest" id="quest">3 × 4 = ?</div>
-      <div class="answers" id="answers"></div>
-      <div class="msg" id="feedback"></div>
-      <div class="actions">
-        <button class="pill ghost" id="menuBtn" type="button">Meniu</button>
+      <div class="quest-bar" id="questEl">3 × 4 = ?</div>
+      <div class="timer-wrap" aria-label="Klausimo laikas"><div class="timer-fill" id="timerEl"></div></div>
+      <div class="fuel-hero" id="fuelHero">
+        <div class="fuel-head">
+          <span class="title">⛽ Degalai</span>
+          <span class="secs" id="fuelSecEl">60 s</span>
+        </div>
+        <div class="fuel-track"><div class="fuel-fill" id="fuelEl"></div></div>
       </div>
     </div>
-
-    <!-- OVER -->
-    <div class="screen hidden" id="over">
-      <div class="planet">🏁</div>
-      <div style="font-size:1.5rem;font-weight:900;" id="overTitle">Misija baigta!</div>
-      <div class="msg" id="overMsg" style="margin:12px 0 4px;"></div>
-      <div class="menu-btns">
-        <button class="pill" id="againBtn" type="button">Dar kartą</button>
-        <button class="pill ghost" id="toMenuBtn" type="button">Meniu</button>
-      </div>
+    <canvas id="gameCanvas" aria-label="Kosmoso simuliatorius"></canvas>
+    <div id="controls" class="play-hidden">
+      <button type="button" class="steer" id="leftBtn" aria-label="Kairėn">◀</button>
+      <button type="button" class="steer" id="rightBtn" aria-label="Dešinėn">▶</button>
     </div>
   </div>
 
-  <div class="boom" id="boom"><div class="txt" id="boomTxt">COMBO!</div></div>
+  <div class="overlay show" id="menuOverlay">
+    <div class="panel">
+      <div class="big-emoji">🪐</div>
+      <h2>Daugybos kosmosas</h2>
+      <p>Valdyk raketą ◀ ▶ ir atskrisk į teisingą atsakymą! Degalai senka skrendant — teisingi atsakymai juos papildo.</p>
+      <div style="font-weight:800;margin-top:4px;">Pasirink lenteles</div>
+      <div class="tables" id="tables"></div>
+      <div class="modes">
+        <button type="button" class="pill active" id="modeEasy">😎 Lengvas</button>
+        <button type="button" class="pill ghost" id="modeHard">🔥 Greitas</button>
+      </div>
+      <div class="toggle-row">
+        <label><input type="checkbox" id="soundToggle" /> Garsas</label>
+      </div>
+      <button type="button" class="pill" id="startBtn">Startas! 🚀</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="overOverlay">
+    <div class="panel">
+      <div class="big-emoji" id="overEmoji">🏁</div>
+      <h2 id="overTitle">Misija baigta</h2>
+      <p id="overMsg"></p>
+      <button type="button" class="pill" id="againBtn">Dar kartą</button>
+      <button type="button" class="pill ghost" id="menuBtn">Meniu</button>
+    </div>
+  </div>
+
+  <div class="flash" id="flash"><span id="flashTxt">COMBO!</span></div>
+  <div class="toast" id="toast"></div>
 
   <script>
-    const PLANETS = ["🌍","🌕","🪐","☄️","🌟","👾","🛸","🌙","🛰️","💫"];
-    const tablesEl = document.getElementById("tables");
-    const menuEl = document.getElementById("menu");
-    const gameEl = document.getElementById("game");
-    const overEl = document.getElementById("over");
-    const questEl = document.getElementById("quest");
-    const answersEl = document.getElementById("answers");
-    const feedbackEl = document.getElementById("feedback");
-    const scoreEl = document.getElementById("score");
-    const streakEl = document.getElementById("streak");
-    const livesEl = document.getElementById("lives");
-    const fuelEl = document.getElementById("fuel");
-    const rocketEl = document.getElementById("rocket");
-    const planetEl = document.getElementById("planet");
-    const boomEl = document.getElementById("boom");
-    const boomTxt = document.getElementById("boomTxt");
+(() => {
+  const LANES = 4;
+  const ROUND_MS = 8000;
+  const BEST_KEY = "daugybos_kosmosas_best";
+  const START_FUEL_SEC = 60;
+  const FUEL_GAUGE_MAX = 90;
+  const DRAIN_PER_SEC = 1;
+  const FUEL_REWARD_SEC = 9;
+  const FUEL_COMBO_EXTRA = 2;
+  const FUEL_PENALTY_SEC = 5;
 
-    let selected = new Set([2,3,4,5]);
-    let hard = false;
-    let score = 0, streak = 0, lives = 3, fuel = 0;
-    let a = 0, b = 0, correct = 0;
-    let locked = false;
-    let timer = null;
-    let timeLeft = 0;
+  const canvas = document.getElementById("gameCanvas");
+  const ctx = canvas.getContext("2d");
+  const hud = document.getElementById("hud");
+  const controls = document.getElementById("controls");
+  const questEl = document.getElementById("questEl");
+  const scoreEl = document.getElementById("scoreEl");
+  const streakEl = document.getElementById("streakEl");
+  const bestEl = document.getElementById("bestEl");
+  const correctEl = document.getElementById("correctEl");
+  const fuelEl = document.getElementById("fuelEl");
+  const fuelSecEl = document.getElementById("fuelSecEl");
+  const fuelHero = document.getElementById("fuelHero");
+  const timerEl = document.getElementById("timerEl");
+  const menuOverlay = document.getElementById("menuOverlay");
+  const overOverlay = document.getElementById("overOverlay");
+  const flashEl = document.getElementById("flash");
+  const flashTxt = document.getElementById("flashTxt");
+  const toastEl = document.getElementById("toast");
+  const soundToggle = document.getElementById("soundToggle");
 
-    for (let n = 2; n <= 10; n++) {
-      const lab = document.createElement("label");
-      lab.innerHTML = `<input type="checkbox" value="${n}" ${selected.has(n)?"checked":""}> ×${n}`;
-      lab.querySelector("input").addEventListener("change", (e) => {
-        if (e.target.checked) selected.add(n); else selected.delete(n);
-        if (selected.size === 0) { e.target.checked = true; selected.add(n); }
-      });
-      tablesEl.appendChild(lab);
+  let W = 0, H = 0, laneW = 0;
+  let stars = [];
+  let state = "menu"; // menu | play | feedback | over
+  let selected = new Set([2, 3, 4, 5]);
+  let hard = false;
+  let soundOn = false;
+
+  let score = 0, streak = 0, fuelSec = START_FUEL_SEC, best = 0;
+  let correctCount = 0;
+  let flightStart = 0;
+  let a = 0, b = 0, correct = 0;
+  let lane = 1;
+  let targetLane = 1;
+  let roundStart = 0;
+  let roundLocked = false;
+  let asteroids = [];
+  let particles = [];
+  let rocketTilt = 0;
+  let steerLeft = false, steerRight = false;
+  let lastTs = 0;
+  let feedbackUntil = 0;
+
+  best = parseInt(localStorage.getItem(BEST_KEY) || "0", 10) || 0;
+  bestEl.textContent = best;
+
+  const tablesEl = document.getElementById("tables");
+  for (let n = 2; n <= 10; n++) {
+    const lab = document.createElement("label");
+    lab.innerHTML = `<input type="checkbox" value="${n}" ${selected.has(n) ? "checked" : ""}> ×${n}`;
+    lab.querySelector("input").addEventListener("change", (e) => {
+      if (e.target.checked) selected.add(n);
+      else selected.delete(n);
+      if (selected.size === 0) { e.target.checked = true; selected.add(n); }
+    });
+    tablesEl.appendChild(lab);
+  }
+
+  document.getElementById("modeEasy").onclick = () => {
+    hard = false;
+    document.getElementById("modeEasy").className = "pill active";
+    document.getElementById("modeHard").className = "pill ghost";
+  };
+  document.getElementById("modeHard").onclick = () => {
+    hard = true;
+    document.getElementById("modeHard").className = "pill active";
+    document.getElementById("modeEasy").className = "pill ghost";
+  };
+  soundToggle.addEventListener("change", () => { soundOn = soundToggle.checked; });
+
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = rect.width;
+    H = rect.height;
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    laneW = W / LANES;
+    if (stars.length < 80) {
+      stars = Array.from({ length: 100 }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        z: 0.2 + Math.random() * 1.8,
+        r: Math.random() * 1.6 + 0.4,
+      }));
     }
+  }
+  window.addEventListener("resize", resize);
+  resize();
 
-    document.getElementById("modeEasy").onclick = () => {
-      hard = false;
-      document.getElementById("modeEasy").className = "pill active";
-      document.getElementById("modeHard").className = "pill ghost";
-    };
-    document.getElementById("modeHard").onclick = () => {
-      hard = true;
-      document.getElementById("modeHard").className = "pill active";
-      document.getElementById("modeEasy").className = "pill ghost";
-    };
+  function playTone(freq, dur, type = "sine") {
+    if (!soundOn) return;
+    try {
+      const ac = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ac.createOscillator();
+      const g = ac.createGain();
+      o.type = type;
+      o.frequency.value = freq;
+      g.gain.value = 0.07;
+      o.connect(g);
+      g.connect(ac.destination);
+      o.start();
+      g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur);
+      o.stop(ac.currentTime + dur + 0.02);
+    } catch (_) {}
+  }
 
-    function show(el) {
-      [menuEl, gameEl, overEl].forEach(x => x.classList.add("hidden"));
-      el.classList.remove("hidden");
+  function showFlash(text) {
+    flashTxt.textContent = text;
+    flashEl.classList.add("show");
+    setTimeout(() => flashEl.classList.remove("show"), 700);
+  }
+
+  function showToast(text, good) {
+    toastEl.textContent = text;
+    toastEl.className = "toast show " + (good ? "good" : "bad");
+    setTimeout(() => toastEl.classList.remove("show"), 1200);
+  }
+
+  function formatFlight(sec) {
+    const s = Math.floor(sec);
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return m > 0 ? `${m} min ${r} s` : `${r} s`;
+  }
+
+  function updateHud() {
+    scoreEl.textContent = score;
+    streakEl.textContent = streak;
+    correctEl.textContent = correctCount;
+    const pct = Math.min(100, (fuelSec / FUEL_GAUGE_MAX) * 100);
+    fuelEl.style.width = Math.max(0, pct) + "%";
+    fuelSecEl.textContent = `${Math.max(0, Math.ceil(fuelSec))} s`;
+    fuelEl.classList.toggle("low", fuelSec <= 12);
+    fuelHero.classList.toggle("low", fuelSec <= 12);
+    if (score > best) {
+      best = score;
+      localStorage.setItem(BEST_KEY, String(best));
     }
+    bestEl.textContent = best;
+  }
 
-    function updateHud() {
-      scoreEl.textContent = score;
-      streakEl.textContent = streak;
-      livesEl.textContent = "❤️".repeat(Math.max(lives,0)) || "💀";
-      const pct = Math.min(100, fuel);
-      fuelEl.style.width = pct + "%";
-      rocketEl.style.left = pct + "%";
-    }
-
-    function beep(ok) {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const o = ctx.createOscillator();
-        const g = ctx.createGain();
-        o.connect(g); g.connect(ctx.destination);
-        o.type = "sine";
-        o.frequency.value = ok ? 660 : 180;
-        g.gain.value = 0.08;
-        o.start();
-        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (ok ? 0.18 : 0.28));
-        o.stop(ctx.currentTime + 0.3);
-      } catch (_) {}
-    }
-
-    function flash(text) {
-      boomTxt.textContent = text;
-      boomEl.classList.add("show");
-      setTimeout(() => boomEl.classList.remove("show"), 700);
-    }
-
-    function pickFactors() {
-      const arr = [...selected];
-      const table = arr[Math.floor(Math.random() * arr.length)];
-      const other = 1 + Math.floor(Math.random() * 10);
-      if (Math.random() < 0.5) return [table, other];
-      return [other, table];
-    }
-
-    function distractors(ans) {
-      const set = new Set([ans]);
-      const near = [ans-1, ans+1, ans-2, ans+2, a*(b+1), a*(b-1), (a+1)*b, (a-1)*b, a+b, Math.abs(a-b)];
-      for (const n of near) {
-        if (n > 0 && n !== ans) set.add(n);
-        if (set.size >= 8) break;
-      }
-      while (set.size < 4) set.add(ans + (1 + Math.floor(Math.random()*12)) * (Math.random()<0.5?-1:1));
-      return [...set].filter(x => x !== ans && x > 0).sort(() => Math.random()-0.5).slice(0,3);
-    }
-
-    function nextQuestion() {
-      locked = false;
-      feedbackEl.textContent = "";
-      feedbackEl.className = "msg";
-      [a,b] = pickFactors();
-      correct = a * b;
-      planetEl.textContent = PLANETS[Math.floor(Math.random()*PLANETS.length)];
-      questEl.textContent = `${a} × ${b} = ?`;
-      const opts = [correct, ...distractors(correct)].sort(() => Math.random()-0.5);
-      answersEl.innerHTML = "";
-      opts.forEach(n => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "ans";
-        btn.textContent = n;
-        btn.onclick = () => choose(n, btn);
-        answersEl.appendChild(btn);
-      });
-      if (hard) startTimer();
-    }
-
-    function startTimer() {
-      clearInterval(timer);
-      timeLeft = Math.max(4, 9 - Math.floor(streak/3));
-      feedbackEl.textContent = `⏱️ ${timeLeft}`;
-      timer = setInterval(() => {
-        timeLeft--;
-        feedbackEl.textContent = `⏱️ ${timeLeft}`;
-        if (timeLeft <= 0) {
-          clearInterval(timer);
-          fail(null, "Laikas baigėsi!");
-        }
-      }, 1000);
-    }
-
-    function choose(n, btn) {
-      if (locked) return;
-      locked = true;
-      clearInterval(timer);
-      const buttons = [...answersEl.querySelectorAll("button")];
-      buttons.forEach(b => b.disabled = true);
-      if (n === correct) {
-        btn.classList.add("ok");
-        beep(true);
-        streak++;
-        const bonus = 10 + Math.min(40, streak * 5);
-        score += bonus;
-        fuel = Math.min(100, fuel + (hard ? 12 : 8) + Math.min(10, streak));
-        feedbackEl.className = "msg good";
-        feedbackEl.textContent = streak >= 3 ? `Serija ×${streak}! +${bonus}` : `Teisingai! +${bonus}`;
-        if (streak === 3) flash("COMBO ×3 🔥");
-        if (streak === 5) flash("SUPER SERIJA! 🌟");
-        if (streak === 8) flash("KOSMOSO LEGENDA! 🚀");
-        updateHud();
-        if (fuel >= 100) {
-          setTimeout(win, 700);
-        } else {
-          setTimeout(nextQuestion, 750);
-        }
-      } else {
-        btn.classList.add("bad");
-        buttons.find(b => +b.textContent === correct)?.classList.add("ok");
-        fail(btn, `Buvo ${correct}`);
-      }
-    }
-
-    function fail(_, text) {
-      if (!locked) locked = true;
-      clearInterval(timer);
-      [...answersEl.querySelectorAll("button")].forEach(b => {
-        b.disabled = true;
-        if (+b.textContent === correct) b.classList.add("ok");
-      });
-      beep(false);
-      streak = 0;
-      lives--;
-      fuel = Math.max(0, fuel - 8);
-      feedbackEl.className = "msg bad";
-      feedbackEl.textContent = text || "Oi!";
+  function drainFuel(dt) {
+    if (state !== "play" && state !== "feedback") return;
+    fuelSec -= DRAIN_PER_SEC * dt;
+    if (fuelSec <= 0) {
+      fuelSec = 0;
       updateHud();
-      if (lives <= 0) setTimeout(lose, 900);
-      else setTimeout(nextQuestion, 1000);
-    }
-
-    function win() {
-      show(overEl);
-      document.getElementById("overTitle").textContent = "Planetą išgelbėjai! 🎉";
-      document.getElementById("overMsg").textContent = `Taškai: ${score} · Geriausia serija padėjo raketai pasiekti 100% degalų.`;
-      flash("MISIJA ĮVYKDITA!");
-    }
-
-    function lose() {
-      show(overEl);
-      document.getElementById("overTitle").textContent = "Raketa grįžta…";
-      document.getElementById("overMsg").textContent = `Surinkai ${score} taškų. Bandyk dar kartą!`;
-    }
-
-    function start() {
-      score = 0; streak = 0; lives = 3; fuel = 0;
+      if (state !== "over") {
+        roundLocked = true;
+        state = "feedback";
+        feedbackUntil = performance.now() + 400;
+        setTimeout(() => endGame(), 450);
+      }
+    } else {
       updateHud();
-      show(gameEl);
-      nextQuestion();
     }
+  }
 
-    document.getElementById("startBtn").onclick = start;
-    document.getElementById("againBtn").onclick = start;
-    document.getElementById("menuBtn").onclick = () => { clearInterval(timer); show(menuEl); };
-    document.getElementById("toMenuBtn").onclick = () => show(menuEl);
+  function pickFactors() {
+    const arr = [...selected];
+    const table = arr[Math.floor(Math.random() * arr.length)];
+    const other = 1 + Math.floor(Math.random() * 10);
+    if (Math.random() < 0.5) return [table, other];
+    return [other, table];
+  }
 
+  function distractors(ans, aa, bb) {
+    const set = new Set([ans]);
+    const near = [ans - 1, ans + 1, ans - 2, ans + 2, aa * (bb + 1), aa * (bb - 1), (aa + 1) * bb, (aa - 1) * bb, aa + bb, Math.abs(aa - bb)];
+    for (const n of near) {
+      if (n > 0 && n !== ans) set.add(n);
+    }
+    while (set.size < 6) set.add(ans + (1 + Math.floor(Math.random() * 10)) * (Math.random() < 0.5 ? -1 : 1));
+    return [...set].filter((x) => x !== ans && x > 0).sort(() => Math.random() - 0.5);
+  }
+
+  function fallSpeed() {
+    return hard ? H * 0.38 : H * 0.28;
+  }
+
+  function spawnRound() {
+    roundLocked = false;
+    [a, b] = pickFactors();
+    correct = a * b;
+    questEl.textContent = `${a} × ${b} = ?`;
+    const wrong = distractors(correct, a, b);
+    const count = 3 + (Math.random() < 0.5 ? 1 : 0);
+    const picks = [correct];
+    for (let i = 0; i < count - 1; i++) picks.push(wrong[i] ?? wrong[0] + i + 1);
+    const shuffled = picks.sort(() => Math.random() - 0.5);
+    const usedLanes = new Set();
+    asteroids = shuffled.map((val, i) => {
+      let ln;
+      do { ln = Math.floor(Math.random() * LANES); } while (usedLanes.has(ln));
+      usedLanes.add(ln);
+      return {
+        value: val,
+        lane: ln,
+        y: -40 - i * (hard ? 55 : 75),
+        hit: false,
+        kind: val === correct ? "planet" : "rock",
+      };
+    });
+    roundStart = performance.now();
+    lane = Math.min(LANES - 1, Math.max(0, lane));
+    targetLane = lane;
+  }
+
+  function laneToX(ln) {
+    return ln * laneW + laneW / 2;
+  }
+
+  function rocketY() {
+    return H * 0.78;
+  }
+
+  function collisionY() {
+    return H * 0.72;
+  }
+
+  function moveLane(dir) {
+    if (state !== "play" || roundLocked) return;
+    targetLane = Math.min(LANES - 1, Math.max(0, targetLane + dir));
+    playTone(320, 0.05);
+  }
+
+  function bindSteer(btn, dir) {
+    const down = (e) => {
+      e.preventDefault();
+      btn.classList.add("pressed");
+      if (dir < 0) steerLeft = true;
+      else steerRight = true;
+      moveLane(dir);
+    };
+    const up = () => {
+      btn.classList.remove("pressed");
+      steerLeft = false;
+      steerRight = false;
+    };
+    btn.addEventListener("pointerdown", down);
+    btn.addEventListener("pointerup", up);
+    btn.addEventListener("pointerleave", up);
+    btn.addEventListener("pointercancel", up);
+  }
+  bindSteer(document.getElementById("leftBtn"), -1);
+  bindSteer(document.getElementById("rightBtn"), 1);
+
+  window.addEventListener("keydown", (e) => {
+    if (state !== "play") return;
+    if (e.key === "ArrowLeft") { steerLeft = true; moveLane(-1); }
+    if (e.key === "ArrowRight") { steerRight = true; moveLane(1); }
+  });
+  window.addEventListener("keyup", (e) => {
+    if (e.key === "ArrowLeft") steerLeft = false;
+    if (e.key === "ArrowRight") steerRight = false;
+  });
+
+  function burst(x, y, color) {
+    for (let i = 0; i < 24; i++) {
+      const ang = (Math.PI * 2 * i) / 24;
+      particles.push({
+        x, y,
+        vx: Math.cos(ang) * (80 + Math.random() * 120),
+        vy: Math.sin(ang) * (80 + Math.random() * 120),
+        life: 0.6 + Math.random() * 0.4,
+        t: 0,
+        color,
+      });
+    }
+  }
+
+  function resolveHit(ast) {
+    if (roundLocked || ast.hit) return;
+    ast.hit = true;
+    roundLocked = true;
+    const x = laneToX(ast.lane);
+    if (ast.value === correct) {
+      burst(x, collisionY(), "#3dde8c");
+      playTone(660, 0.2);
+      streak++;
+      correctCount++;
+      const bonus = 10 + Math.min(50, streak * 5);
+      score += bonus;
+      const fuelGain = FUEL_REWARD_SEC + Math.min(8, Math.max(0, streak - 1) * FUEL_COMBO_EXTRA);
+      fuelSec += fuelGain;
+      showToast(`Teisingai! +${bonus} · +${fuelGain}s ⛽${streak >= 2 ? " · serija ×" + streak : ""}`, true);
+      if (streak === 3) showFlash("COMBO ×3 🔥");
+      if (streak === 5) showFlash("SUPER SERIJA! 🌟");
+      if (streak >= 8) showFlash("KOSMOSO LEGENDA! 🚀");
+      updateHud();
+      state = "feedback";
+      feedbackUntil = performance.now() + 900;
+    } else {
+      burst(x, collisionY(), "#ff5d7a");
+      failRound(`Klaida! Buvo ${correct}`);
+    }
+  }
+
+  function failRound(msg) {
+    if (roundLocked && state === "feedback") return;
+    roundLocked = true;
+    playTone(140, 0.25, "sawtooth");
+    streak = 0;
+    fuelSec = Math.max(0, fuelSec - FUEL_PENALTY_SEC);
+    showToast(msg + ` (−${FUEL_PENALTY_SEC}s ⛽)`, false);
     updateHud();
+    state = "feedback";
+    feedbackUntil = performance.now() + 1100;
+    asteroids.forEach((ast) => {
+      if (ast.value === correct) ast.glow = true;
+    });
+    if (fuelSec <= 0) {
+      setTimeout(() => endGame(), 1200);
+    }
+  }
+
+  function checkTimeout() {
+    const elapsed = performance.now() - roundStart;
+    const left = Math.max(0, 1 - elapsed / ROUND_MS);
+    timerEl.style.width = (left * 100) + "%";
+    timerEl.classList.toggle("warn", left < 0.25);
+    if (!roundLocked && elapsed >= ROUND_MS) {
+      failRound(`Laikas baigėsi! Buvo ${correct}`);
+    }
+  }
+
+  function updatePlay(dt) {
+    const laneSpeed = hard ? 9 : 7;
+    if (steerLeft) targetLane = Math.max(0, targetLane - dt * laneSpeed * 0.15);
+    if (steerRight) targetLane = Math.min(LANES - 1, targetLane + dt * laneSpeed * 0.15);
+    const diff = targetLane - lane;
+    if (Math.abs(diff) > 0.01) lane += Math.sign(diff) * Math.min(Math.abs(diff), dt * laneSpeed);
+    else lane = targetLane;
+    rocketTilt = (targetLane - lane) * 0.3 + (steerRight ? 0.25 : 0) + (steerLeft ? -0.25 : 0);
+
+    const vy = fallSpeed();
+    for (const ast of asteroids) {
+      ast.y += vy * dt;
+      if (!ast.hit && ast.y >= collisionY() && Math.abs(lane - ast.lane) < 0.45) {
+        resolveHit(ast);
+      }
+    }
+
+    for (const p of particles) {
+      p.t += dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 120 * dt;
+    }
+    particles = particles.filter((p) => p.t < p.life);
+
+    drainFuel(dt);
+
+    if (state === "feedback" && performance.now() >= feedbackUntil) {
+      if (state !== "over" && fuelSec > 0) {
+        state = "play";
+        spawnRound();
+      }
+    }
+    checkTimeout();
+  }
+
+  function drawStars(dt) {
+    ctx.fillStyle = "rgba(18,10,46,0.35)";
+    ctx.fillRect(0, 0, W, H);
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "#2a1460");
+    g.addColorStop(1, "#120a2e");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    for (const s of stars) {
+      s.y += s.z * 40 * dt;
+      if (s.y > H) { s.y = 0; s.x = Math.random() * W; }
+      ctx.globalAlpha = 0.4 + s.z * 0.3;
+      ctx.fillStyle = "#fff";
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawLaneGuides() {
+    ctx.strokeStyle = "rgba(255,255,255,0.06)";
+    ctx.lineWidth = 1;
+    for (let i = 1; i < LANES; i++) {
+      const x = i * laneW;
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, H);
+      ctx.stroke();
+    }
+  }
+
+  function drawAsteroid(ast) {
+    const x = laneToX(ast.lane);
+    const r = Math.min(laneW, 88) * 0.38;
+    ctx.save();
+    ctx.translate(x, ast.y);
+    if (ast.glow) {
+      ctx.shadowColor = "#3dde8c";
+      ctx.shadowBlur = 20;
+    }
+    if (ast.kind === "planet") {
+      const grad = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r);
+      grad.addColorStop(0, "#9fd8ff");
+      grad.addColorStop(0.5, "#5a8cff");
+      grad.addColorStop(1, "#2a3a99");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.35)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = "#7a6b8a";
+      ctx.beginPath();
+      const pts = 8;
+      for (let i = 0; i < pts; i++) {
+        const ang = (i / pts) * Math.PI * 2;
+        const rad = r * (0.85 + (i % 3) * 0.08);
+        const px = Math.cos(ang) * rad;
+        const py = Math.sin(ang) * rad;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#4a3d55";
+      ctx.stroke();
+    }
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = ast.value === correct && ast.glow ? "#fff" : "#1a1040";
+    ctx.font = `900 ${Math.floor(r * 0.85)}px "Segoe UI", sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(String(ast.value), 0, 2);
+    ctx.restore();
+  }
+
+  function drawRocket() {
+    const x = laneToX(lane);
+    const y = rocketY();
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rocketTilt);
+    ctx.shadowColor = "#ffb347";
+    ctx.shadowBlur = 16;
+    ctx.font = `${Math.min(laneW * 0.9, 56)}px serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("🚀", 0, 0);
+    ctx.shadowBlur = 0;
+  const flame = 0.6 + Math.sin(performance.now() / 80) * 0.2;
+    ctx.font = `${22 * flame}px serif`;
+    ctx.fillText("🔥", 0, 28);
+    ctx.restore();
+  }
+
+  function drawPlanetBackdrop() {
+    const px = W * 0.5;
+    const py = H * 0.22;
+    ctx.globalAlpha = 0.35;
+    ctx.font = `${Math.min(W * 0.25, 100)}px serif`;
+    ctx.textAlign = "center";
+    ctx.fillText("🌍", px, py);
+    ctx.globalAlpha = 1;
+  }
+
+  function frame(ts) {
+    const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
+    lastTs = ts;
+    if (state === "play" || state === "feedback") updatePlay(dt);
+    drawStars(dt);
+    if (state === "play" || state === "feedback") {
+      drawPlanetBackdrop();
+      drawLaneGuides();
+      for (const ast of asteroids) {
+        if (!ast.hit) drawAsteroid(ast);
+        else if (ast.glow) drawAsteroid(ast);
+      }
+      drawRocket();
+      for (const p of particles) {
+        const a = 1 - p.t / p.life;
+        ctx.globalAlpha = a;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  let steerInterval = null;
+  function tickSteer() {
+    if (state !== "play" || roundLocked) return;
+    if (steerLeft) moveLane(-1);
+    if (steerRight) moveLane(1);
+  }
+  setInterval(tickSteer, hard ? 140 : 180);
+
+  function startGame() {
+    score = 0;
+    streak = 0;
+    correctCount = 0;
+    fuelSec = START_FUEL_SEC;
+    lane = 1;
+    targetLane = 1;
+    flightStart = performance.now();
+    state = "play";
+    menuOverlay.classList.remove("show");
+    overOverlay.classList.remove("show");
+    hud.classList.remove("play-hidden");
+    controls.classList.remove("play-hidden");
+    updateHud();
+    spawnRound();
+    resize();
+  }
+
+  function endGame() {
+    if (state === "over") return;
+    state = "over";
+    const flightElapsed = (performance.now() - flightStart) / 1000;
+    hud.classList.add("play-hidden");
+    controls.classList.add("play-hidden");
+    overOverlay.classList.add("show");
+    document.getElementById("overEmoji").textContent = "🛬";
+    document.getElementById("overTitle").textContent = "Degalai baigėsi!";
+    const bestNote = score >= best ? " Naujas taškų rekordas! 🏆" : "";
+    document.getElementById("overMsg").textContent =
+      `Taškai: ${score}.${bestNote}\n` +
+      `Teisingų atsakymų: ${correctCount}.\n` +
+      `Skrydžio laikas: ${formatFlight(flightElapsed)}.\n` +
+      `Geriausias rezultatas: ${best}.`;
+    showFlash("NUSILEIDŽIAM!");
+    updateHud();
+  }
+
+  document.getElementById("startBtn").onclick = startGame;
+  document.getElementById("againBtn").onclick = startGame;
+  document.getElementById("menuBtn").onclick = () => {
+    state = "menu";
+    overOverlay.classList.remove("show");
+    menuOverlay.classList.add("show");
+    hud.classList.add("play-hidden");
+    controls.classList.add("play-hidden");
+  };
+
+  // starfield on menu too
+  state = "menu";
+})();
   </script>
 </body>
 </html>
